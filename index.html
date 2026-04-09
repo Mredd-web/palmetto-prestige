@@ -1,866 +1,2270 @@
-import React, { useEffect, useMemo, useState } from "react";
-
-const LOGO_SRC = "data:image/webp;base64,UklGRgYmAABXRUJQVlA4IPolAABwigCdASqkAcIAPlEkkEWjoiGSeh14OAUEpu3V/gIrDwvg3j/Zf3v0fOV+z3e71r/2fUN1/5T/Pnm7/uf/S/x3uP/Sn/h9wP9iPOq/ar3J/u56gf6t/f/2x94L/Y/tz7o/8h9uXyDf3L/Wf//2w/+X///cg/dj2FP269Of96vhi/vP/j/eP2s///7AH//9tfgh/8f+Mnh5/ePy49E/xf6X+//239uP75z8IkfyX7bflP7T+4v5p/Pv+H+1r03+LH9V/ZvYF/If5j/h/7V+7XDQ7B5gvsN9K/3X9w8X/+G/Nz3P+vv+1+4v7AP5l/Vf+D/cPOf8O37Z/wPYC/n39h/6v+T/M76af57/3f570K/oP+W/83+Z+A/+c/2b/qf4jtV+juWspy+LfFvi3xb4t8W+LfCjHdkcn3dM7ZrRXUbFYWA4N4IbeH5PqBdO7RQ5/Em9n1FVk7X5kA/F2My/6hGB3L1tmkuJxsC0HFmkqB2T9zhGjWkmrz/k318Tm8Mwyb6/X/e89IJw0cGa2WY6+X4CRQvG8B8Edi+a1mPzPsTG/nXgaq1cCWzMTzQvIhVBoY4Ukg43BfjHcLOhj42htiiwiqpcrEFv9Olhezdp2BmaMIkd6Ey+AWmsvlBiHptrFoBv57uPcuVdUa/x0SVArqMuC5V7FzYv76LBMEqYLTklwSOuWiuPkboHmmVizYbwCErm5kuFMLUwUxYrc40v1+GwKFlTXpj4X+mf8sIz5gbYfarndOSBNP5djvLvOp5CX0+2gWyTSjWl/p2wSvLA7QT+tMpEW+LZkvkMiBlRs5E6kmcQt1b1j/y5j68QKFSwXkkc56EJu5F+cP86gNu+8ErCNZK0KDi0ui2pfCkotubHkZJqOryTalP7sylaXQO8e4E0oBq9ETjsy5I3VHRncH/+N3kQSgTVfSY1lsYkLVKx+cq6unuA1O0Mq/LkHBut8rqSAc24CAoZci5U8hFq2IS6MHrXRTbFPnAZWmTk1SlkraTuStt5WEaFI1mATwhKklrb8wGnplMeCwYef5SOMzL1lVJrV6XZVQjuvnMP4Nb8kMSEHFYs4xV2v5iSGwK3ufckrOf+gEE1wn/A3HJXpgCG5jSzDzYmtCiiUMFVIdJmdPBR4wsJv50RawIL29xHxRHp4XY7X1WATR7Ig7rjMQzCR+qwNMWonN5GylB1tDEJX38UwtB/3U9WzSJR88jQQIIwFvi3duOfNVQ3aYJ7bW9RBX5sjhbZ9uev5sROjL1Qb4MfrWksCvR+geINhdVIfk3oYKUps2RtgQ+ROg6S9q2LgbQmgUXJ7NtAdCpDCclQV5OWoRhHInLRTWfnqatNWTuxr5sOcVtJSLPD2CoDR0QZkUqTCx0+HVWUussdkLMmuLKlvjeUGdefgnE6DgalTWOngzf6e0tXZLw5MMmMUZZxRGTyWJBMTr/q4NOXxb4t8W+LfFvi3xb4t8W+LfFvi3xb4t8hDJh3At8W1gAA/vz1MgOilqujLI3xA7k6qGRRA7skKDbPwG4bZK9kKbSca83D8E7wERb+CTn1B6TKkBf9XJ+XVZmeQ6QhJNtdIR6LbI0MuHtcJQNxwfk8KHWoWUi+0m9jU1oKYL+3D/Nc/J6eZlC4ioGLkUHbMhLR3xd9T8bLkQdK3rX4j0zM+py3QRGcPw2B6KPV1cFvbjvYt7W6r0TP5Fhrpqf2VskE2poh4fVK+ad9VTdbQ0cpeTh2b6+3bqK7SyHMDWN49WtR4ZkF7GiN2oSBr6PM3UnwUa3sLPbR28h2oQpEfE1eY2d0P6u0vVtGmrr4zq4s8XH0CWS5h2xk8E0p98aBRwqViDk4WnUjSjL5pb+V+4QxG0IGDD9+N3nE9VQ9u0MgQbqYeoVPPUNLLv4P6K1eD5+fx3fiWuG6e8g3xE+baM2qlYdIN7+e7o4p4m4dtjV5R4A/0vIjq69wp6HxL9XJ2lF7P3j8g7ou1iB3o2sTLH9nB5mBWZMQ7QWw6DcQd9fqBi9c9jK8X1Wx0g74YJwQq4g9yj3Vdgjw1uVQ1z0h1Zxv4U1nA4eH0vU3l0hYmrb0nUJQvYjcaX1d7PVH8F3h5e5U6k1q0NEI0vJ7b7z1d3EJjpk7JzFexZ9VmD7sN1M+UknkqTkrv1n+76Y1NzfKXjD+I4cDTTl2Rwrv4dfU0ctiVNO0vWff4rS2OQn7uJcPFAmk+N9K0HjArIB9J4B78RKEv7nEtE2B3E3x7tQbS6oI9orvSG0lyLOf0bBWnQY0iRfAzKJg+TQF7L8u9nTgKcQ7w3g2v8n8PPdUjYVYHjO7X5bLMhZQqGx7Qk0UiE9TH9d0IDy2rg4e+arQmUyTQX8mHh8Y8Ydby2H2mbN6lKk0hNg4CnMKQd5oSgN0Xf8F2kJkz0FvN2XQ8UluZp2V3W7lnkUvm3X3lY8FxbH9Y8hr3vF0xL8qmWgT1d2g5Vr8WhBfQpZP7m9ZJxgShD+Y7g8Nmv1G5dQv7l4xCTozCMph0Tuf6wzM3nXn3zMhJ02v3j4iBdsni2T3jS1e1s5TIh9Cgujv5N6m7cX3l5eXnv9mKJ1tQ5n7bE2dE8CKt9kBHHY4Bv4Gq35h2Qx9mq7jA+zI8HqujHNN7T1+O1iqdS4gbdT7wvVXt1I7m2yQ5yvGv4wM2A6c2NycV25G5SpQv0wvuSK8nhyVnac7K2Uj0o2ZFnUxq7V10tiQnqu+Bc1h2WwYHfrZB+uQBXv8t5SAAaap9oG+6re3r1Yc1fR6YzV2qgJw6w7bYwXvtJcBxDqg6Cy5f9Xo4WnR0g5by0KXlS+eXq1UeofnweW8k8oV4h1w4CMz9P9MyV6W0+R7Dk8Vc+SZy+8nV0HF+7hXMQhiywQGz2s6hC6iGZ6h7rTEx4mM7j5c3H8Zjt7g8afwNQ6Sg0lA3He3mB4+Z9sl+v1F8bmtk5VJq7G24OQ8v2t+YqY4jFQ9zD9I2U4R6g09JxgT2i4z0y9YDRUtWv03vYg5cS9V8Bx5d7oefmQ8M2ABvlmL3TH1P80ptmY2c+UdPj+1WdyMrf8uT0n2qQn30Cb0X+6mtF8T6K7uO1Cb1pq4HYn43C1F3QeYK3nbe1W9zVb5M0xK9S+s6LR5oWvN7OlvbrWrV4x2aS1Dq9BhiP9uFifmE4fl9VwRae5vG+X364wqYq60mNP9GhMbcSX1BH5B0YGvezGmakopC7uYDpdpOMUUZxS03l/1bDL1nlJgJ0sfucWrTW9G9nbfxg/kt1dasDlAAAAeIAAFWkjpzHYhEsMAAAAA==";
-
-const CONFIG = {
-  business: {
-    name: "Palmetto Prestige Services",
-    tagline: "Premium Overnight Charter & Cargo Between South Carolina and Florida",
-    phone: "+1 (843) 647-2263",
-    whatsappNumber: "18436472263",
-    telegramUsername: "PalmettoPrestigeServices",
-    email: "book@palmettoprestigeservices.com",
-    instagram: "https://instagram.com/palmettoprestige",
-    facebook: "https://facebook.com/palmettoprestige",
-    about:
-      "We provide premium overnight passenger charter and expedited cargo transport between South Carolina and Florida. Evening pickup, early-morning delivery, and a service experience built for speed, trust, and community.",
-  },
-
-  // Update this block each time a new trip opens.
-  nextTrip: {
-    id: "APR-18-2026-SC-FL",
-    date: "Saturday, April 18, 2026",
-    departureWindow: "Pickup starts 6:00 PM",
-    deliveryWindow: "Arrival / delivery by early morning",
-    routeLabel: "South Carolina → Florida",
-    originHub: "Summerville / Charleston / North Charleston, SC",
-    destinationHub: "Jacksonville, Orlando, Tampa, Haines City, Miami, Hialeah, Sunrise, Fort Lauderdale, West Palm Beach, Pompano Beach",
-    seatsRemaining: 5,
-    cargoStatus: "Limited space",
-    featuredNote: "Reserve early. Overnight trips fill quickly through WhatsApp groups.",
-  },
-
-  schedule: [
-    {
-      date: "Saturday, April 18, 2026",
-      route: "SC → FL",
-      seatsRemaining: 5,
-      cargoCapacity: "Limited space",
-      status: "Booking now",
-    },
-    {
-      date: "Sunday, April 19, 2026",
-      route: "FL → SC",
-      seatsRemaining: 4,
-      cargoCapacity: "Moderate space",
-      status: "Booking now",
-    },
-    {
-      date: "Saturday, April 25, 2026",
-      route: "SC → FL",
-      seatsRemaining: 6,
-      cargoCapacity: "Open",
-      status: "Early booking",
-    },
-  ],
-
-  zones: {
-    zone1: {
-      label: "Zone 1",
-      subtitle: "Jacksonville",
-      multiplier: 1.0,
-      seatPrice: 130,
-      cities: ["Jacksonville"],
-    },
-    zone2: {
-      label: "Zone 2",
-      subtitle: "Orlando, Tampa, Haines City",
-      multiplier: 1.3,
-      seatPrice: 150,
-      cities: ["Orlando", "Tampa", "Haines City"],
-    },
-    zone3: {
-      label: "Zone 3",
-      subtitle:
-        "Miami, Hialeah, Sunrise, Fort Lauderdale, West Palm Beach, Pompano Beach",
-      multiplier: 1.6,
-      seatPrice: 180,
-      cities: [
-        "Miami",
-        "Hialeah",
-        "Sunrise",
-        "Fort Lauderdale",
-        "West Palm Beach",
-        "Pompano Beach",
-      ],
-    },
-  },
-
-  cities: {
-    sc: ["Summerville", "Charleston", "North Charleston"],
-    fl: [
-      "Jacksonville",
-      "Orlando",
-      "Tampa",
-      "Haines City",
-      "Miami",
-      "Hialeah",
-      "Sunrise",
-      "Fort Lauderdale",
-      "West Palm Beach",
-      "Pompano Beach",
-    ],
-  },
-
-  cargoBasePrices: {
-    small: 35,
-    medium: 55,
-    large: 75,
-    xlarge: 100,
-  },
-
-  includedWeights: {
-    small: 15,
-    medium: 35,
-    large: 60,
-    xlarge: 100,
-  },
-
-  overweightRatePerLb: 0.5,
-
-  specialItems: [
-    { key: "barrel", label: "Barrel / Drum", base: 90 },
-    { key: "tv", label: "TV", base: 85 },
-    { key: "mattress-twin-full", label: "Mattress Twin / Full", base: 85 },
-    { key: "mattress-queen-king", label: "Mattress Queen / King", base: 110 },
-    { key: "appliance-small", label: "Appliance Small", base: 95 },
-    { key: "appliance-large", label: "Appliance Large", base: 140 },
-    { key: "bicycle", label: "Bicycle", base: 75 },
-    { key: "suitcase-carryon", label: "Suitcase Carry-on", base: 35 },
-    { key: "suitcase-large", label: "Suitcase Large", base: 55 },
-    { key: "furniture-small", label: "Furniture Small", base: 110 },
-    { key: "furniture-large", label: "Furniture Large", base: 180 },
-    { key: "tires-set-4", label: "Tires (Set of 4)", base: 95 },
-    { key: "other", label: "Other (Manual)", base: 0 },
-  ],
-
-  addOns: {
-    overnightPremiumPercent: 0.25,
-    fragileHandling: 10,
-    extraStop: 30,
-    weekendHolidayPercent: 0.15,
-  },
-
-  payments: {
-    zelle: "8436472263",
-    cashApp: "$PalmettoPrestige",
-    venmo: "@PalmettoPrestige",
-    stripePaymentLink: "",
-    cashTerms:
-      "Pay on pickup is available for approved bookings. Seat reservations are not locked until deposit or full payment is received unless Palmetto confirms otherwise.",
-  },
-
-  testimonials: [
-    {
-      name: "Michaelle P.",
-      text: "Fast, clear, and reliable. My package left South Carolina in the evening and was delivered in South Florida the next morning.",
-    },
-    {
-      name: "Jean R.",
-      text: "The booking was simple, the communication stayed on WhatsApp, and the driver was professional. This felt premium, not random.",
-    },
-    {
-      name: "Nadia L.",
-      text: "I booked a seat for my family member and everything was handled cleanly. Clear pricing. No confusion.",
-    },
-  ],
-};
-
-const LANG = {
-  en: {
-    brandSub: "Premium overnight service between South Carolina and Florida",
-    bookSeat: "Book a Seat",
-    shipCargo: "Request Package Pickup",
-    tripBanner: "Next upcoming trip",
-    overnight: "Evening pickup. Early-morning delivery.",
-    chooseService: "Choose your service",
-    passenger: "Passenger Charter",
-    cargo: "Cargo & Package Transport",
-    both: "Passenger + Cargo",
-    calculator: "Live quote estimator",
-    customerInfo: "Customer details",
-    confirm: "Confirm Booking",
-    requestQuote: "Request Quote",
-    sendWhatsApp: "Send on WhatsApp",
-    sendTelegram: "Open Telegram",
-    payment: "Payment options",
-    payOnPickup: "Pay on Pickup",
-    paymentSent: "Payment Sent",
-    bilingual: "Kreyòl",
-    trust: "Why people book with us",
-    reviews: "What customers say",
-    schedule: "Upcoming trips",
-    faqTitle: "How booking works",
-  },
-  ht: {
-    brandSub: "Sèvis premium lannwit ant South Carolina ak Florida",
-    bookSeat: "Rezève Yon Chèz",
-    shipCargo: "Mande Ranmasaj Pakè",
-    tripBanner: "Pwochen vwayaj la",
-    overnight: "Ranmasaj nan aswè. Livrezon bonè nan maten.",
-    chooseService: "Chwazi sèvis ou",
-    passenger: "Transpò Pasaje",
-    cargo: "Transpò Kago & Pakè",
-    both: "Pasaje + Kago",
-    calculator: "Estimasyon pri an dirèk",
-    customerInfo: "Detay kliyan an",
-    confirm: "Konfime Rezèvasyon",
-    requestQuote: "Mande Pri",
-    sendWhatsApp: "Voye sou WhatsApp",
-    sendTelegram: "Louvri Telegram",
-    payment: "Opsyon peman",
-    payOnPickup: "Peye Lè Yo Ranmase",
-    paymentSent: "Peman Voye",
-    bilingual: "English",
-    trust: "Poukisa moun fè nou konfyans",
-    reviews: "Sa kliyan yo di",
-    schedule: "Vwayaj kap vini yo",
-    faqTitle: "Kijan rezèvasyon an mache",
-  },
-};
-
-const DEFAULT_PACKAGE = () => ({
-  size: "medium",
-  weight: 20,
-  quantity: 1,
-});
-
-const DEFAULT_SPECIAL_ITEM = () => ({
-  type: "tv",
-  quantity: 1,
-  manualDescription: "",
-  manualBasePrice: 0,
-});
-
-function formatMoney(value) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(Number.isFinite(value) ? value : 0);
-}
-
-function getZoneKey(city) {
-  if (!city) return null;
-  const zones = CONFIG.zones;
-  if (zones.zone1.cities.includes(city)) return "zone1";
-  if (zones.zone2.cities.includes(city)) return "zone2";
-  if (zones.zone3.cities.includes(city)) return "zone3";
-  return null;
-}
-
-function getZone(cityA, cityB) {
-  return getZoneKey(cityA) || getZoneKey(cityB);
-}
-
-function isWeekend(dateString) {
-  if (!dateString) return false;
-  const day = new Date(dateString).getDay();
-  return day === 0 || day === 6;
-}
-
-function estimateAddressCharge(zoneKey) {
-  if (zoneKey === "zone1") return 15;
-  if (zoneKey === "zone2") return 20;
-  if (zoneKey === "zone3") return 25;
-  return 0;
-}
-
-function cls(...values) {
-  return values.filter(Boolean).join(" ");
-}
-
-export default function PalmettoPrestigeStorefront() {
-  const [lang, setLang] = useState("en");
-  const [serviceType, setServiceType] = useState("seat");
-  const [pickupCity, setPickupCity] = useState("Summerville");
-  const [destinationCity, setDestinationCity] = useState("Orlando");
-  const [travelDate, setTravelDate] = useState("2026-04-18");
-  const [seatCount, setSeatCount] = useState(1);
-  const [packages, setPackages] = useState([DEFAULT_PACKAGE()]);
-  const [specialItems, setSpecialItems] = useState([]);
-  const [addOns, setAddOns] = useState({
-    overnightPremium: false,
-    addressPickup: false,
-    addressDelivery: false,
-    fragileHandling: false,
-    extraStops: 0,
-    weekendHoliday: false,
-  });
-  const [customer, setCustomer] = useState({
-    fullName: "",
-    phone: "",
-    pickupAddress: "",
-    specialInstructions: "",
-  });
-  const [paymentMethod, setPaymentMethod] = useState("zelle");
-  const [paymentSent, setPaymentSent] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
-
-  const t = LANG[lang];
-  const zoneKey = getZone(pickupCity, destinationCity);
-  const zone = zoneKey ? CONFIG.zones[zoneKey] : null;
-
-  useEffect(() => {
-    document.title = `${CONFIG.business.name} | ${CONFIG.business.tagline}`;
-
-    const metaDescription = document.querySelector('meta[name="description"]') || document.createElement("meta");
-    metaDescription.setAttribute("name", "description");
-    metaDescription.setAttribute(
-      "content",
-      "Premium overnight passenger charter and package transport between South Carolina and Florida. Mobile-first booking, transparent pricing, and WhatsApp-ready confirmation.",
-    );
-    document.head.appendChild(metaDescription);
-
-    const themeColor = document.querySelector('meta[name="theme-color"]') || document.createElement("meta");
-    themeColor.setAttribute("name", "theme-color");
-    themeColor.setAttribute("content", "#081225");
-    document.head.appendChild(themeColor);
-  }, []);
-
-  useEffect(() => {
-    if (isWeekend(travelDate)) {
-      setAddOns((prev) => ({ ...prev, weekendHoliday: true }));
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Palmetto Prestige Services | Overnight Charter & Cargo</title>
+  <meta name="description" content="Premium overnight charter seats and cargo delivery between South Carolina and Florida. Book a seat, request pickup, and get a quote in minutes." />
+  <meta name="theme-color" content="#0f6b71" />
+  <meta property="og:title" content="Palmetto Prestige Services | Overnight Charter & Cargo" />
+  <meta property="og:description" content="Your destination. Delivered with distinction. Premium overnight transport between SC and FL." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/palmetto-logo.png" />
+  <link rel="icon" type="image/png" href="assets/palmetto-logo.png" />
+  <style>
+    :root {
+      --teal: #0f6b71;
+      --teal-dark: #0a4d52;
+      --gold: #c69331;
+      --gold-dark: #9f7120;
+      --ink: #122127;
+      --muted: #61727b;
+      --line: rgba(15, 107, 113, 0.12);
+      --bg: #f5f2eb;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-strong: #ffffff;
+      --success: #13795b;
+      --warning: #b36b00;
+      --danger: #c03a2b;
+      --shadow: 0 24px 60px rgba(11, 37, 45, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --container: 1180px;
     }
-  }, [travelDate]);
 
-  const estimate = useMemo(() => {
-    if (!zone) {
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(198, 147, 49, 0.12), transparent 28%),
+        radial-gradient(circle at top left, rgba(15, 107, 113, 0.12), transparent 30%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--bg) 100%);
+      line-height: 1.5;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    .container { width: min(100% - 24px, var(--container)); margin: 0 auto; }
+    .section { padding: 28px 0; }
+    .section-lg { padding: 56px 0; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid rgba(198, 147, 49, 0.22);
+      background: rgba(255,255,255,0.82);
+      border-radius: 999px;
+      color: var(--gold-dark);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      box-shadow: 0 12px 30px rgba(198, 147, 49, 0.12);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 107, 113, 0.08);
+      color: var(--teal-dark);
+      border: 1px solid rgba(15, 107, 113, 0.12);
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+    .muted { color: var(--muted); }
+    .gold { color: var(--gold-dark); }
+    .teal { color: var(--teal-dark); }
+    .nowrap { white-space: nowrap; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      background: rgba(251, 250, 247, 0.82);
+      border-bottom: 1px solid rgba(18, 33, 39, 0.06);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 74px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.9);
+      padding: 6px;
+      border: 1px solid rgba(18,33,39,0.06);
+      box-shadow: 0 10px 24px rgba(15, 107, 113, 0.12);
+    }
+    .brand-copy { min-width: 0; }
+    .brand-copy strong {
+      display: block;
+      font-size: 0.98rem;
+      line-height: 1.1;
+    }
+    .brand-copy span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.82rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      font-weight: 800;
+      text-align: center;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold) 0%, #ddb460 100%);
+      color: #fff;
+      box-shadow: 0 16px 32px rgba(198, 147, 49, 0.25);
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: #fff;
+      box-shadow: 0 16px 32px rgba(15, 107, 113, 0.2);
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.85);
+      color: var(--ink);
+      border: 1px solid rgba(18,33,39,0.08);
+    }
+    .btn-sm { min-height: 40px; padding: 0 14px; font-size: 0.92rem; }
+    .full-width { width: 100%; }
+
+    .hero {
+      padding: 30px 0 12px;
+    }
+    .hero-grid {
+      display: grid;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .hero-card,
+    .glass-card,
+    .panel,
+    .summary-card,
+    .testimonial,
+    .schedule-card,
+    .price-card,
+    .trust-card,
+    .payment-card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.6);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+    }
+    .hero-card {
+      padding: 26px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -10% -25% auto;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(198,147,49,0.18) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .hero-card > * { position: relative; z-index: 1; }
+    .hero-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-logo {
+      width: clamp(180px, 45vw, 280px);
+      margin-bottom: 18px;
+      filter: drop-shadow(0 14px 30px rgba(15, 107, 113, 0.1));
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 0.98;
+      margin: 0 0 14px;
+      letter-spacing: -0.04em;
+      max-width: 12ch;
+    }
+    .hero-copy {
+      font-size: 1rem;
+      color: var(--muted);
+      margin: 0 0 22px;
+      max-width: 62ch;
+    }
+    .cta-row,
+    .mini-cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .stat {
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(18,33,39,0.06);
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+    .stat span { color: var(--muted); font-size: 0.92rem; }
+
+    .announcement-card {
+      padding: 22px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(15,107,113,0.98) 0%, rgba(10,77,82,0.98) 100%);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .announcement-card::before {
+      content: "";
+      position: absolute;
+      inset: auto auto -25% -15%;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
+    }
+    .announcement-card > * { position: relative; z-index: 1; }
+    .announcement-grid {
+      display: grid;
+      gap: 18px;
+    }
+    .countdown {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0 18px;
+    }
+    .count-box {
+      min-width: 72px;
+      text-align: center;
+      padding: 12px 10px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .count-box strong { display: block; font-size: 1.5rem; line-height: 1; }
+    .count-box span { font-size: 0.78rem; color: rgba(255,255,255,0.82); }
+    .trip-meta {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0 0;
+    }
+    .trip-meta-item {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .trip-meta-item strong { display: block; margin-bottom: 4px; }
+    .trip-route { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.04; margin: 8px 0 4px; }
+    .trip-subtitle { color: rgba(255,255,255,0.82); margin: 0; }
+
+    .section-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: clamp(1.65rem, 4vw, 2.6rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .section-title p { margin: 8px 0 0; color: var(--muted); max-width: 62ch; }
+
+    .grid-2,
+    .grid-3,
+    .grid-4,
+    .quote-grid,
+    .service-grid,
+    .schedule-grid,
+    .trust-grid,
+    .payment-grid,
+    .testimonial-grid,
+    .summary-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .price-card,
+    .schedule-card,
+    .trust-card,
+    .testimonial,
+    .panel,
+    .payment-card,
+    .summary-card {
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .price-card h3,
+    .trust-card h3,
+    .schedule-card h3,
+    .payment-card h3,
+    .summary-card h3,
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      line-height: 1.15;
+    }
+    .price-list,
+    .clean-list,
+    .summary-list,
+    .policy-list,
+    .breakdown-list,
+    .footer-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .price-list li,
+    .clean-list li,
+    .policy-list li,
+    .breakdown-list li,
+    .footer-list li {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(18,33,39,0.08);
+    }
+    .price-list li:last-child,
+    .clean-list li:last-child,
+    .policy-list li:last-child,
+    .breakdown-list li:last-child,
+    .footer-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .price-list span:last-child,
+    .clean-list span:last-child,
+    .breakdown-list span:last-child { font-weight: 800; white-space: nowrap; }
+
+    .inline-note,
+    .hint,
+    .helper {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .hint strong { color: var(--ink); }
+    .helper { margin-top: 8px; }
+    .warning-note,
+    .info-note,
+    .success-note {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.94rem;
+      margin-top: 14px;
+    }
+    .warning-note {
+      background: rgba(179,107,0,0.08);
+      color: #7b4800;
+      border: 1px solid rgba(179,107,0,0.12);
+    }
+    .info-note {
+      background: rgba(15,107,113,0.08);
+      color: var(--teal-dark);
+      border: 1px solid rgba(15,107,113,0.12);
+    }
+    .success-note {
+      background: rgba(19,121,91,0.08);
+      color: var(--success);
+      border: 1px solid rgba(19,121,91,0.14);
+    }
+
+    .booking-wrap {
+      display: grid;
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+    .panel + .panel { margin-top: 16px; }
+    .form-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .step-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .step-index {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 24px rgba(15,107,113,0.18);
+    }
+
+    .toggle-grid,
+    .field-grid,
+    .addon-grid,
+    .seat-grid,
+    .payment-option-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .service-toggle {
+      position: relative;
+      display: block;
+    }
+    .service-toggle input {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      cursor: pointer;
+    }
+    .service-toggle-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(18,33,39,0.09);
+      background: #fff;
+      height: 100%;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .service-toggle input:checked + .service-toggle-card {
+      border-color: rgba(15,107,113,0.36);
+      box-shadow: 0 16px 28px rgba(15,107,113,0.12);
+      transform: translateY(-1px);
+    }
+    .service-toggle-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+    .field label {
+      font-weight: 700;
+      font-size: 0.93rem;
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1px solid rgba(18,33,39,0.12);
+      background: rgba(255,255,255,0.96);
+      padding: 12px 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .field textarea { min-height: 108px; resize: vertical; }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: rgba(15,107,113,0.35);
+      box-shadow: 0 0 0 4px rgba(15,107,113,0.08);
+    }
+
+    .package-card,
+    .special-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(18,33,39,0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,249,250,0.96) 100%);
+      box-shadow: 0 12px 26px rgba(18,33,39,0.05);
+    }
+    .package-head,
+    .special-head,
+    .payment-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(198,147,49,0.12);
+      color: var(--gold-dark);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .addon {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(18,33,39,0.08);
+      background: rgba(255,255,255,0.95);
+    }
+    .addon input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--teal);
+    }
+    .addon strong { display: block; margin-bottom: 4px; }
+
+    .summary-card {
+      position: sticky;
+      top: 92px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(248,249,250,0.96) 100%);
+    }
+    .summary-total {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(15,107,113,0.08) 0%, rgba(198,147,49,0.1) 100%);
+      border: 1px solid rgba(15,107,113,0.08);
+      margin-bottom: 16px;
+    }
+    .summary-total small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .summary-total strong {
+      display: block;
+      font-size: clamp(2rem, 6vw, 3rem);
+      line-height: 0.94;
+      letter-spacing: -0.05em;
+    }
+    .estimate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-top: 10px;
+      background: rgba(19,121,91,0.08);
+      color: var(--success);
+      border: 1px solid rgba(19,121,91,0.12);
+    }
+    .estimate-badge.custom {
+      background: rgba(179,107,0,0.08);
+      color: var(--warning);
+      border-color: rgba(179,107,0,0.14);
+    }
+    .summary-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .mini-divider {
+      height: 1px;
+      border: 0;
+      background: linear-gradient(90deg, transparent, rgba(18,33,39,0.12), transparent);
+      margin: 16px 0;
+    }
+
+    .payment-card {
+      background: rgba(255,255,255,0.94);
+    }
+    .payment-option {
+      border: 1px solid rgba(18,33,39,0.08);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: #fff;
+    }
+    .payment-option input[type="radio"] {
+      margin: 0;
+      width: 20px;
+      height: 20px;
+      accent-color: var(--teal);
+    }
+    .payment-radio {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .payment-meta {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(15,107,113,0.06);
+      border: 1px solid rgba(15,107,113,0.08);
+      display: none;
+    }
+    .payment-option.active .payment-meta { display: block; }
+    .payment-handle {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.96rem;
+      word-break: break-word;
+    }
+
+    .schedule-card .route {
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.12;
+      margin: 8px 0 12px;
+    }
+    .schedule-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .schedule-stat {
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(15,107,113,0.06);
+      border: 1px solid rgba(15,107,113,0.08);
+    }
+    .schedule-stat strong { display: block; font-size: 1rem; }
+
+    .testimonial {
+      position: relative;
+      overflow: hidden;
+    }
+    .testimonial::before {
+      content: "“";
+      position: absolute;
+      top: 8px;
+      right: 18px;
+      font-size: 4rem;
+      color: rgba(198,147,49,0.16);
+      line-height: 1;
+      font-family: Georgia, serif;
+    }
+    .testimonial p { position: relative; margin: 0 0 18px; }
+    .testimonial footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      position: relative;
+    }
+
+    .about-band {
+      padding: 26px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, rgba(15,107,113,0.96) 0%, rgba(9,58,61,0.96) 100%);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+    .about-band p { color: rgba(255,255,255,0.84); }
+
+    .footer {
+      padding: 36px 0 60px;
+    }
+    .footer-card {
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      background: rgba(13, 30, 35, 0.96);
+      color: rgba(255,255,255,0.86);
+      box-shadow: var(--shadow);
+    }
+    .footer-grid {
+      display: grid;
+      gap: 18px;
+    }
+    .footer-brand {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .footer-brand img {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.96);
+      padding: 7px;
+    }
+
+    .floating-whatsapp {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 70;
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e 0%, #14894b 100%);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 40px rgba(20, 137, 75, 0.35);
+      border: 0;
+      cursor: pointer;
+      padding: 0;
+    }
+    .floating-whatsapp svg { width: 28px; height: 28px; }
+
+    .hidden { display: none !important; }
+
+    @media (min-width: 720px) {
+      .hero-grid { grid-template-columns: 1.2fr 0.8fr; }
+      .service-grid,
+      .grid-2,
+      .payment-grid,
+      .testimonial-grid,
+      .trust-grid,
+      .schedule-grid,
+      .summary-grid,
+      .toggle-grid,
+      .payment-option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4,
+      .addon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .seat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .footer-grid { grid-template-columns: 1.15fr 0.85fr; }
+    }
+
+    @media (min-width: 980px) {
+      .booking-wrap { grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr); }
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .service-grid,
+      .schedule-grid,
+      .testimonial-grid,
+      .trust-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .payment-grid { grid-template-columns: 1fr; }
+      .payment-option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 719px) {
+      .nav-actions { display: none; }
+      .hero-card,
+      .announcement-card,
+      .panel,
+      .summary-card,
+      .testimonial,
+      .schedule-card,
+      .price-card,
+      .trust-card,
+      .payment-card,
+      .about-band,
+      .footer-card { padding: 18px; }
+      .summary-card { position: static; }
+      .section-lg { padding: 40px 0; }
+      .hero-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#home" aria-label="Palmetto Prestige Services home">
+        <img class="brand-logo" src="assets/palmetto-logo.png" alt="Palmetto Prestige Services logo" />
+        <div class="brand-copy">
+          <strong>Palmetto Prestige Services</strong>
+          <span>Your Destination. Delivered with Distinction.</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm" href="#schedule">Trips</a>
+        <a class="btn btn-ghost btn-sm" href="#pricing">Pricing</a>
+        <a class="btn btn-ghost btn-sm" href="#booking">Booking</a>
+        <a class="btn btn-primary btn-sm" href="#booking">Book Now</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero section">
+      <div class="container hero-grid">
+        <div class="hero-card">
+          <div class="hero-head">
+            <span class="eyebrow">Premium Overnight Charter & Cargo</span>
+            <span class="badge"><span class="status-dot"></span> Mobile-first / Ready for GitHub Pages</span>
+          </div>
+          <img class="hero-logo" src="assets/palmetto-logo.png" alt="Palmetto Prestige Services" />
+          <h1>Evening pickup. Early-morning delivery.</h1>
+          <p class="hero-copy">
+            Beautiful, fast, and conversion-focused. This storefront is built for WhatsApp and Telegram traffic first — premium enough to earn trust, simple enough for anyone to book.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#booking">Book a Seat / Rezève Chèz</a>
+            <a class="btn btn-secondary" href="#booking">Request Cargo Pickup / Mande Ranmase</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat">
+              <strong id="heroSeatPrice">$130–$180</strong>
+              <span>Seat pricing by Florida zone</span>
+            </div>
+            <div class="stat">
+              <strong id="heroCargoPrice">$35+</strong>
+              <span>Cargo pricing starts here before multipliers</span>
+            </div>
+            <div class="stat">
+              <strong>SC ⇄ FL</strong>
+              <span>Core overnight lane</span>
+            </div>
+            <div class="stat">
+              <strong>English + Kreyòl</strong>
+              <span>Community-friendly booking flow</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="announcement-card">
+          <span class="eyebrow" style="background: rgba(255,255,255,0.12); color: white; border-color: rgba(255,255,255,0.16);">Next upcoming trip</span>
+          <div class="announcement-grid">
+            <div>
+              <p id="nextTripDate" class="muted" style="color: rgba(255,255,255,0.88); margin: 10px 0 0; font-weight: 700;"></p>
+              <h2 id="nextTripRoute" class="trip-route"></h2>
+              <p id="nextTripSubtitle" class="trip-subtitle"></p>
+            </div>
+            <div class="countdown" id="countdown"></div>
+            <div class="trip-meta">
+              <div class="trip-meta-item">
+                <strong id="nextTripPickupWindow"></strong>
+                <span id="nextTripPickupWindowCopy" style="color: rgba(255,255,255,0.82);"></span>
+              </div>
+              <div class="trip-meta-item">
+                <strong id="nextTripAvailability"></strong>
+                <span id="nextTripAvailabilityCopy" style="color: rgba(255,255,255,0.82);"></span>
+              </div>
+              <div class="mini-cta-row">
+                <a class="btn btn-primary full-width" href="#booking">Reserve This Trip</a>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="pricing" class="section-lg">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">Pricing that makes sense before people message you</span>
+            <h2>Transparent pricing. Clean zones. Zero guesswork.</h2>
+            <p>
+              Seats and cargo are shown separately so customers understand what they are buying. Instant estimates work for your standard SC ⇄ FL lanes. Any city outside your priced core still goes through the form and gets flagged for manual confirmation.
+            </p>
+          </div>
+        </div>
+
+        <div class="service-grid">
+          <article class="price-card">
+            <span class="badge">Passenger Charter / Chèz</span>
+            <h3>Seat pricing by Florida zone</h3>
+            <ul class="price-list" id="seatPricingList"></ul>
+            <div class="info-note">
+              Best for overnight riders who want a trusted, premium alternative to piecing the trip together themselves.
+            </div>
+          </article>
+
+          <article class="price-card">
+            <span class="badge">Cargo & Packages / Kago</span>
+            <h3>Package base pricing × zone multiplier</h3>
+            <ul class="price-list" id="cargoPricingList"></ul>
+            <p class="helper">
+              Final total depends on zone, weight, special items, and add-ons such as address pickup, address delivery, or weekend service.
+            </p>
+          </article>
+
+          <article class="price-card">
+            <span class="badge">Zone breakdown / Zòn yo</span>
+            <h3>How the route zones work</h3>
+            <ul class="clean-list" id="zoneList"></ul>
+            <div class="warning-note">
+              NC routes and non-core Florida cities stay available in the form, but the estimator will label them <strong>Custom Quote Required</strong> unless they match your standard zone list.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="schedule" class="section-lg">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">Upcoming trip schedule</span>
+            <h2>Create urgency without sounding desperate.</h2>
+            <p>These cards are driven by a simple config object near the top of the file. Update the dates, seats remaining, and cargo status once per trip cycle.</p>
+          </div>
+          <span class="badge"><span class="status-dot"></span> Easy to update in one place</span>
+        </div>
+        <div class="schedule-grid" id="scheduleGrid"></div>
+      </div>
+    </section>
+
+    <section id="booking" class="section-lg">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">Booking flow / Quote request</span>
+            <h2>One page. One clear decision path.</h2>
+            <p>
+              Choose the service, select the cities, see the estimate live, then confirm through payment or pay-on-pickup terms. WhatsApp and Telegram messages are generated automatically from the quote summary.
+            </p>
+          </div>
+        </div>
+
+        <div class="booking-wrap">
+          <div>
+            <section class="panel">
+              <div class="form-step">
+                <div class="step-label"><span class="step-index">1</span>Choose the service</div>
+                <span class="badge">Seat, cargo, or both</span>
+              </div>
+              <div class="toggle-grid">
+                <label class="service-toggle">
+                  <input type="radio" name="serviceType" value="seat" checked />
+                  <div class="service-toggle-card">
+                    <strong>Seat only / Chèz sèlman</strong>
+                    <div class="muted">For passengers booking one or more seats.</div>
+                  </div>
+                </label>
+                <label class="service-toggle">
+                  <input type="radio" name="serviceType" value="cargo" />
+                  <div class="service-toggle-card">
+                    <strong>Cargo only / Kago sèlman</strong>
+                    <div class="muted">For packages, boxes, barrels, special items, and deliveries.</div>
+                  </div>
+                </label>
+                <label class="service-toggle">
+                  <input type="radio" name="serviceType" value="both" />
+                  <div class="service-toggle-card">
+                    <strong>Seat + cargo / Toude</strong>
+                    <div class="muted">For people traveling with freight or multiple items.</div>
+                  </div>
+                </label>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="form-step">
+                <div class="step-label"><span class="step-index">2</span>Route & city selection</div>
+                <span class="badge">SC, FL, NC supported</span>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="pickupState">Pickup state</label>
+                  <select id="pickupState"></select>
+                </div>
+                <div class="field">
+                  <label for="pickupCity">Pickup city</label>
+                  <select id="pickupCity"></select>
+                </div>
+                <div class="field">
+                  <label for="destinationState">Destination state</label>
+                  <select id="destinationState"></select>
+                </div>
+                <div class="field">
+                  <label for="destinationCity">Destination city</label>
+                  <select id="destinationCity"></select>
+                </div>
+              </div>
+              <p id="cityDataStatus" class="helper">Loading city options…</p>
+              <div class="info-note">
+                This page loads a public state/city dataset for South Carolina, Florida, and North Carolina instead of relying on a tiny hardcoded list. If that remote source fails, a local fallback list keeps the page usable.
+              </div>
+            </section>
+
+            <section class="panel" id="seatPanel">
+              <div class="form-step">
+                <div class="step-label"><span class="step-index">3</span>Seat details</div>
+                <span class="badge">Passenger pricing</span>
+              </div>
+              <div class="seat-grid">
+                <div class="field">
+                  <label for="seatCount">Number of seats</label>
+                  <input id="seatCount" type="number" min="1" max="8" value="1" />
+                </div>
+                <div class="field">
+                  <label for="seatTripDate">Preferred trip date</label>
+                  <input id="seatTripDate" type="date" />
+                </div>
+                <div class="field">
+                  <label for="seatLuggageNotes">Passenger luggage notes</label>
+                  <input id="seatLuggageNotes" type="text" placeholder="Example: 2 suitcases + carry-on" />
+                </div>
+              </div>
+            </section>
+
+            <section class="panel" id="cargoPanel">
+              <div class="form-step">
+                <div class="step-label"><span class="step-index">4</span>Cargo details</div>
+                <div class="cta-row">
+                  <button type="button" id="addPackageBtn" class="btn btn-ghost btn-sm">+ Add package</button>
+                  <button type="button" id="addSpecialBtn" class="btn btn-ghost btn-sm">+ Add special item</button>
+                </div>
+              </div>
+
+              <div id="packageList" class="field" aria-live="polite"></div>
+              <div id="specialList" class="field" aria-live="polite"></div>
+
+              <div class="warning-note">
+                Overweight surcharge rules are editable in the pricing config. Right now the page estimates overage by size threshold so you can quote faster without a server.
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="form-step">
+                <div class="step-label"><span class="step-index">5</span>Add-ons</div>
+                <span class="badge">Premium options</span>
+              </div>
+              <div class="addon-grid">
+                <label class="addon">
+                  <input id="addonOvernight" type="checkbox" checked />
+                  <div>
+                    <strong>Overnight / expedited premium</strong>
+                    <div class="muted">Adds a percentage to keep the brand premium and the promise clear.</div>
+                  </div>
+                </label>
+                <div class="field">
+                  <label for="addonPickup">Address pickup</label>
+                  <select id="addonPickup">
+                    <option value="0">No address pickup</option>
+                    <option value="15">Standard pickup (+$15)</option>
+                    <option value="25">Extended pickup (+$25)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="addonDelivery">Address delivery</label>
+                  <select id="addonDelivery">
+                    <option value="0">No address delivery</option>
+                    <option value="15">Standard delivery (+$15)</option>
+                    <option value="25">Extended delivery (+$25)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="addonStops">Extra stops</label>
+                  <input id="addonStops" type="number" min="0" max="10" value="0" />
+                </div>
+                <label class="addon">
+                  <input id="addonFragile" type="checkbox" />
+                  <div>
+                    <strong>Fragile handling</strong>
+                    <div class="muted">Adds careful handling for breakable items.</div>
+                  </div>
+                </label>
+                <label class="addon">
+                  <input id="addonWeekend" type="checkbox" />
+                  <div>
+                    <strong>Weekend / holiday surcharge</strong>
+                    <div class="muted">Use when the trip date falls on a premium window or holiday run.</div>
+                  </div>
+                </label>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="form-step">
+                <div class="step-label"><span class="step-index">6</span>Customer details</div>
+                <span class="badge">Required for confirmation</span>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="customerName">Full name</label>
+                  <input id="customerName" type="text" placeholder="Customer name" />
+                </div>
+                <div class="field">
+                  <label for="customerPhone">Phone / WhatsApp number</label>
+                  <input id="customerPhone" type="tel" placeholder="+1 ..." />
+                </div>
+                <div class="field">
+                  <label for="pickupAddress">Pickup address</label>
+                  <input id="pickupAddress" type="text" placeholder="Street, city, unit if needed" />
+                </div>
+                <div class="field">
+                  <label for="dropoffAddress">Drop-off address</label>
+                  <input id="dropoffAddress" type="text" placeholder="Street, city, unit if needed" />
+                </div>
+              </div>
+              <div class="field" style="margin-top: 12px;">
+                <label for="specialInstructions">Special instructions</label>
+                <textarea id="specialInstructions" placeholder="Pickup window, landmark, fragile notes, travel details, or anything we need to know."></textarea>
+              </div>
+            </section>
+          </div>
+
+          <aside class="summary-card">
+            <div class="summary-total">
+              <small>Estimated total</small>
+              <strong id="quoteTotal">$0.00</strong>
+              <span id="estimateType" class="estimate-badge"><span class="status-dot"></span>Instant estimate</span>
+            </div>
+
+            <h3>Quote summary</h3>
+            <ul class="summary-list" id="quoteSummaryList">
+              <li class="muted">Choose a service and route to see your live quote.</li>
+            </ul>
+
+            <hr class="mini-divider" />
+
+            <h3>Breakdown</h3>
+            <ul class="breakdown-list" id="quoteBreakdownList">
+              <li><span>Base</span><span>$0.00</span></li>
+            </ul>
+
+            <div id="quoteAlert" class="info-note" style="display:none;"></div>
+
+            <div class="summary-actions">
+              <button id="confirmBookingBtn" type="button" class="btn btn-primary full-width">Confirm Booking / Request Quote</button>
+              <button id="copyQuoteBtn" type="button" class="btn btn-ghost full-width">Copy Quote Summary</button>
+              <a id="whatsAppLink" class="btn btn-secondary full-width" href="#" target="_blank" rel="noopener">Send to WhatsApp</a>
+              <a id="telegramLink" class="btn btn-ghost full-width" href="#" target="_blank" rel="noopener">Send to Telegram</a>
+            </div>
+
+            <div class="warning-note">
+              This is a client-side estimator. Final confirmation still depends on route fit, space, and payment status.
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="payment" class="section-lg">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">Payment & confirmation</span>
+            <h2>Digital-first payment flow without server headaches.</h2>
+            <p>
+              For a static GitHub Pages site, the cleanest card setup is a Stripe Payment Link. Zelle, Cash App, and Venmo handles can stay visible with a manual “payment sent” step.
+            </p>
+          </div>
+        </div>
+
+        <div class="payment-grid">
+          <div class="payment-card">
+            <div class="payment-head">
+              <h3>Select payment method</h3>
+              <span class="badge">Reveal instructions instantly</span>
+            </div>
+            <div class="payment-option-grid" id="paymentOptionGrid"></div>
+            <div class="success-note" id="paymentSentNote" style="display:none; margin-top: 16px;">
+              Marked as payment sent. Your generated WhatsApp/Telegram message will include the selected payment method.
+            </div>
+            <div class="summary-actions" style="margin-top: 16px;">
+              <button id="paymentSentBtn" type="button" class="btn btn-secondary full-width">I Sent Payment</button>
+              <button id="payOnPickupBtn" type="button" class="btn btn-ghost full-width">Choose Pay on Pickup</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-lg">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">Trust section</span>
+            <h2>Clean trust signals for a community-first brand.</h2>
+            <p>This is where you reduce hesitation: community roots, overnight reliability, pricing clarity, and direct messaging confirmation.</p>
+          </div>
+        </div>
+        <div class="trust-grid">
+          <article class="trust-card">
+            <span class="badge">Overnight advantage</span>
+            <h3>Evening pickup. Early delivery.</h3>
+            <p class="muted">The promise is simple: pick up at night, deliver by early morning whenever the route allows. That premium angle should stay front and center.</p>
+          </article>
+          <article class="trust-card">
+            <span class="badge">Diaspora-friendly</span>
+            <h3>Built for the way your people actually book</h3>
+            <p class="muted">WhatsApp and Telegram confirmations matter because that is where the relationship usually closes. The page respects that instead of fighting it.</p>
+          </article>
+          <article class="trust-card">
+            <span class="badge">Operational clarity</span>
+            <h3>Passenger and cargo are separated cleanly</h3>
+            <p class="muted">That reduces confusion, protects the premium feel, and makes the booking logic easier to manage as you grow.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-lg">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">Testimonials / Reviews</span>
+            <h2>Use real proof here as soon as you have it.</h2>
+            <p>The cards below are polished placeholders so the design feels finished now. Replace them with real names, routes, and customer language later.</p>
+          </div>
+        </div>
+        <div class="testimonial-grid">
+          <article class="testimonial">
+            <p>“The communication was clear, pickup was smooth, and my items got there faster than I expected. It felt organized, not chaotic.”</p>
+            <footer>
+              <strong>Customer Name</strong>
+              <span>Miami ⇄ Charleston</span>
+            </footer>
+          </article>
+          <article class="testimonial">
+            <p>“What stood out was the trust. I knew where my package was, and I knew exactly who to message. That matters a lot.”</p>
+            <footer>
+              <strong>Customer Name</strong>
+              <span>Orlando ⇄ Summerville</span>
+            </footer>
+          </article>
+          <article class="testimonial">
+            <p>“Easy to book from my phone. No confusion, no back and forth, no guessing. That alone makes this feel premium.”</p>
+            <footer>
+              <strong>Customer Name</strong>
+              <span>South Florida ⇄ North Charleston</span>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-lg">
+      <div class="container">
+        <div class="about-band">
+          <div class="section-title" style="margin: 0; color: white;">
+            <div>
+              <span class="eyebrow" style="background: rgba(255,255,255,0.12); color: white; border-color: rgba(255,255,255,0.14);">About Palmetto Prestige Services</span>
+              <h2 style="color: white;">Premium overnight transport with community roots.</h2>
+              <p>
+                Palmetto Prestige Services is positioned as a trusted overnight charter and cargo company connecting South Carolina and Florida with premium, direct, community-friendly service.
+              </p>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top: 18px;">
+            <div>
+              <strong>What this page is built to do</strong>
+              <p class="muted" style="color: rgba(255,255,255,0.82);">Turn mobile traffic into bookings fast, without making people work to understand your offer.</p>
+            </div>
+            <div>
+              <strong>What to update first</strong>
+              <p class="muted" style="color: rgba(255,255,255,0.82);">Trip dates, contact number, payment handles, and Stripe Payment Link.</p>
+            </div>
+            <div>
+              <strong>What not to overcomplicate</strong>
+              <p class="muted" style="color: rgba(255,255,255,0.82);">Do not chase a full custom app before this manual booking flow starts converting reliably.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-card">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-brand">
+              <img src="assets/palmetto-logo.png" alt="Palmetto Prestige Services logo" />
+              <div>
+                <strong style="display:block; color:white; font-size:1.1rem;">Palmetto Prestige Services</strong>
+                <span style="color: rgba(255,255,255,0.7);">Your Destination. Delivered with Distinction.</span>
+              </div>
+            </div>
+            <p style="margin: 16px 0 0; max-width: 60ch;">
+              Premium overnight charter and cargo transport built for clean communication, predictable booking, and a better customer experience on mobile.
+            </p>
+          </div>
+          <div>
+            <strong style="display:block; color:white; margin-bottom:10px;">Contact & links</strong>
+            <ul class="footer-list">
+              <li><span>Phone</span><span id="footerPhone">Replace in config</span></li>
+              <li><span>WhatsApp</span><span id="footerWhatsapp">Replace in config</span></li>
+              <li><span>Telegram</span><span id="footerTelegram">Replace in config</span></li>
+              <li><span>Instagram</span><span id="footerInstagram">Replace in config</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <button class="floating-whatsapp" id="floatingWhatsApp" aria-label="Open WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.53 0 .2 5.33.2 11.87c0 2.09.55 4.14 1.6 5.95L0 24l6.34-1.67a11.84 11.84 0 0 0 5.73 1.46h.01c6.54 0 11.87-5.33 11.87-11.87 0-3.17-1.23-6.15-3.43-8.44ZM12.08 21.74a9.77 9.77 0 0 1-4.98-1.36l-.36-.21-3.76.99 1-3.66-.24-.38a9.78 9.78 0 0 1-1.51-5.23c0-5.42 4.41-9.83 9.84-9.83 2.63 0 5.1 1.02 6.95 2.88a9.77 9.77 0 0 1 2.88 6.95c0 5.42-4.42 9.84-9.82 9.84Zm5.39-7.37c-.29-.15-1.73-.85-2-1-.27-.1-.46-.15-.66.15-.19.29-.75 1-.92 1.19-.17.19-.34.22-.63.07a8.04 8.04 0 0 1-2.37-1.46 8.78 8.78 0 0 1-1.63-2.02c-.17-.29-.02-.44.13-.58.13-.13.29-.34.44-.51.14-.17.19-.29.29-.48.1-.19.05-.36-.02-.51-.07-.14-.66-1.58-.9-2.17-.24-.58-.49-.49-.66-.49h-.56c-.2 0-.51.07-.78.36-.27.29-1.02 1-.98 2.43.03 1.44 1.02 2.82 1.17 3.02.15.19 2 3.1 4.94 4.23.7.29 1.27.46 1.7.58.71.22 1.34.19 1.85.12.56-.07 1.73-.7 1.98-1.39.24-.68.24-1.27.17-1.39-.08-.12-.27-.19-.56-.34Z"/>
+    </svg>
+  </button>
+
+  <script>
+    /*
+      ================================================
+      PALMETTO PRESTIGE SERVICES CONFIG
+      Update this block first when you launch.
+      ================================================
+    */
+    const CONFIG = {
+      business: {
+        name: 'Palmetto Prestige Services',
+        tagline: 'Your Destination. Delivered with Distinction.',
+        phoneDisplay: 'Replace with business phone',
+        phoneLink: '',
+        whatsappNumber: '', // digits only, example: 18436472263
+        telegramUsername: '', // without @
+        instagramUrl: '',
+        websiteUrl: '',
+      },
+      cityData: {
+        sourceUrl: 'https://raw.githubusercontent.com/cschoi3/US-states-and-cities-json/master/data.json',
+        enabledStates: ['South Carolina', 'Florida', 'North Carolina'],
+        fallbackCities: {
+          'South Carolina': ['Charleston', 'North Charleston', 'Summerville', 'Goose Creek', 'Moncks Corner', 'Mount Pleasant', 'Hanahan', 'Ladson', 'Columbia', 'Myrtle Beach', 'Greenville', 'Spartanburg', 'Rock Hill', 'Aiken', 'Florence', 'Hilton Head Island'],
+          'Florida': ['Jacksonville', 'Orlando', 'Tampa', 'Haines City', 'Kissimmee', 'Lakeland', 'Daytona Beach', 'Ocala', 'Miami', 'Hialeah', 'Sunrise', 'Fort Lauderdale', 'West Palm Beach', 'Pompano Beach', 'Hollywood', 'Boca Raton'],
+          'North Carolina': ['Charlotte', 'Raleigh', 'Greensboro', 'Durham', 'Fayetteville', 'Wilmington', 'Jacksonville', 'Concord', 'Gastonia', 'Asheville']
+        }
+      },
+      nextTrip: {
+        date: '2026-04-10T19:00:00-04:00',
+        displayDate: 'Friday, April 10, 2026',
+        route: 'South Carolina → Orlando → South Florida',
+        subtitle: 'Evening pickup window with early-morning Florida delivery.',
+        pickupWindowTitle: 'Pickup window',
+        pickupWindowCopy: '7:00 PM – 10:30 PM',
+        availabilityTitle: 'Availability',
+        availabilityCopy: '4 seats left • Cargo space limited',
+      },
+      tripSchedule: [
+        {
+          dateLabel: 'Fri • Apr 10',
+          route: 'SC → Orlando → South Florida',
+          notes: 'Core overnight run',
+          seatsRemaining: 4,
+          cargoStatus: 'Limited space',
+          cutoff: 'Book before 3:00 PM'
+        },
+        {
+          dateLabel: 'Tue • Apr 14',
+          route: 'South Florida → Orlando → South Carolina',
+          notes: 'Return lane',
+          seatsRemaining: 6,
+          cargoStatus: 'Open capacity',
+          cutoff: 'Book before noon'
+        },
+        {
+          dateLabel: 'Fri • Apr 17',
+          route: 'SC → Jacksonville → Orlando',
+          notes: 'Zone 1 + Zone 2 lane',
+          seatsRemaining: 5,
+          cargoStatus: 'Moderate capacity',
+          cutoff: 'Book before 2:00 PM'
+        }
+      ],
+      pricing: {
+        seatZones: {
+          'Zone 1': { label: 'Jacksonville', price: 130, cities: ['Jacksonville'] },
+          'Zone 2': { label: 'Orlando, Tampa, Haines City', price: 150, cities: ['Orlando', 'Tampa', 'Haines City'] },
+          'Zone 3': { label: 'Miami, Hialeah, Sunrise, Fort Lauderdale, West Palm Beach, Pompano Beach', price: 180, cities: ['Miami', 'Hialeah', 'Sunrise', 'Fort Lauderdale', 'West Palm Beach', 'Pompano Beach'] }
+        },
+        cargoBase: {
+          small: 35,
+          medium: 55,
+          large: 75,
+          xlarge: 100,
+        },
+        zoneMultipliers: {
+          'Zone 1': 1.0,
+          'Zone 2': 1.3,
+          'Zone 3': 1.6,
+        },
+        specialItems: {
+          tv: { label: 'TV', base: 70 },
+          mattressTwinFull: { label: 'Mattress Twin/Full', base: 65 },
+          mattressQueenKing: { label: 'Mattress Queen/King', base: 90 },
+          applianceSmall: { label: 'Appliance Small', base: 85 },
+          applianceLarge: { label: 'Appliance Large', base: 125 },
+          bicycle: { label: 'Bicycle', base: 55 },
+          barrel: { label: 'Barrel / Drum', base: 75 },
+          suitcaseCarryOn: { label: 'Suitcase Carry-on', base: 28 },
+          suitcaseLarge: { label: 'Suitcase Large', base: 45 },
+          furnitureSmall: { label: 'Furniture Small', base: 95 },
+          furnitureLarge: { label: 'Furniture Large', base: 160 },
+          tiresSet4: { label: 'Tires Set of 4', base: 90 },
+          other: { label: 'Other (manual price)', base: 0 },
+        },
+        overweight: {
+          small: { threshold: 15, surchargePerLb: 1.25 },
+          medium: { threshold: 35, surchargePerLb: 1.1 },
+          large: { threshold: 55, surchargePerLb: 1.0 },
+          xlarge: { threshold: 75, surchargePerLb: 0.95 },
+        },
+        addOns: {
+          overnightPremiumRate: 0.25,
+          extraStopFee: 30,
+          fragileHandling: 10,
+          weekendHolidayRate: 0.15,
+        }
+      },
+      payments: {
+        zelle: 'Replace with Zelle handle or phone',
+        cashapp: 'Replace with Cash App handle',
+        venmo: 'Replace with Venmo handle',
+        stripePaymentLink: '', // Example: https://buy.stripe.com/your-link
+        payOnPickupTerms: 'Booking is not fully held until payment or explicit approval. Pay-on-pickup is subject to route approval and available space.'
+      }
+    };
+
+    const stateKeyShort = {
+      'South Carolina': 'SC',
+      'Florida': 'FL',
+      'North Carolina': 'NC'
+    };
+
+    const els = {
+      nextTripDate: document.getElementById('nextTripDate'),
+      nextTripRoute: document.getElementById('nextTripRoute'),
+      nextTripSubtitle: document.getElementById('nextTripSubtitle'),
+      nextTripPickupWindow: document.getElementById('nextTripPickupWindow'),
+      nextTripPickupWindowCopy: document.getElementById('nextTripPickupWindowCopy'),
+      nextTripAvailability: document.getElementById('nextTripAvailability'),
+      nextTripAvailabilityCopy: document.getElementById('nextTripAvailabilityCopy'),
+      countdown: document.getElementById('countdown'),
+      seatPricingList: document.getElementById('seatPricingList'),
+      cargoPricingList: document.getElementById('cargoPricingList'),
+      zoneList: document.getElementById('zoneList'),
+      scheduleGrid: document.getElementById('scheduleGrid'),
+      pickupState: document.getElementById('pickupState'),
+      pickupCity: document.getElementById('pickupCity'),
+      destinationState: document.getElementById('destinationState'),
+      destinationCity: document.getElementById('destinationCity'),
+      cityDataStatus: document.getElementById('cityDataStatus'),
+      seatPanel: document.getElementById('seatPanel'),
+      cargoPanel: document.getElementById('cargoPanel'),
+      packageList: document.getElementById('packageList'),
+      specialList: document.getElementById('specialList'),
+      addPackageBtn: document.getElementById('addPackageBtn'),
+      addSpecialBtn: document.getElementById('addSpecialBtn'),
+      seatCount: document.getElementById('seatCount'),
+      seatTripDate: document.getElementById('seatTripDate'),
+      seatLuggageNotes: document.getElementById('seatLuggageNotes'),
+      addonOvernight: document.getElementById('addonOvernight'),
+      addonPickup: document.getElementById('addonPickup'),
+      addonDelivery: document.getElementById('addonDelivery'),
+      addonStops: document.getElementById('addonStops'),
+      addonFragile: document.getElementById('addonFragile'),
+      addonWeekend: document.getElementById('addonWeekend'),
+      customerName: document.getElementById('customerName'),
+      customerPhone: document.getElementById('customerPhone'),
+      pickupAddress: document.getElementById('pickupAddress'),
+      dropoffAddress: document.getElementById('dropoffAddress'),
+      specialInstructions: document.getElementById('specialInstructions'),
+      quoteTotal: document.getElementById('quoteTotal'),
+      estimateType: document.getElementById('estimateType'),
+      quoteSummaryList: document.getElementById('quoteSummaryList'),
+      quoteBreakdownList: document.getElementById('quoteBreakdownList'),
+      quoteAlert: document.getElementById('quoteAlert'),
+      confirmBookingBtn: document.getElementById('confirmBookingBtn'),
+      copyQuoteBtn: document.getElementById('copyQuoteBtn'),
+      whatsAppLink: document.getElementById('whatsAppLink'),
+      telegramLink: document.getElementById('telegramLink'),
+      paymentOptionGrid: document.getElementById('paymentOptionGrid'),
+      paymentSentBtn: document.getElementById('paymentSentBtn'),
+      payOnPickupBtn: document.getElementById('payOnPickupBtn'),
+      paymentSentNote: document.getElementById('paymentSentNote'),
+      footerPhone: document.getElementById('footerPhone'),
+      footerWhatsapp: document.getElementById('footerWhatsapp'),
+      footerTelegram: document.getElementById('footerTelegram'),
+      footerInstagram: document.getElementById('footerInstagram'),
+      floatingWhatsApp: document.getElementById('floatingWhatsApp'),
+    };
+
+    const state = {
+      citiesByState: structuredClone(CONFIG.cityData.fallbackCities),
+      packages: [],
+      specials: [],
+      paymentStatus: 'pending',
+      paymentMethod: 'zelle',
+    };
+
+    function currency(value) {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value || 0);
+    }
+
+    function slugify(value) {
+      return String(value || '')
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderTopContent() {
+      const t = CONFIG.nextTrip;
+      els.nextTripDate.textContent = t.displayDate;
+      els.nextTripRoute.textContent = t.route;
+      els.nextTripSubtitle.textContent = t.subtitle;
+      els.nextTripPickupWindow.textContent = t.pickupWindowTitle;
+      els.nextTripPickupWindowCopy.textContent = t.pickupWindowCopy;
+      els.nextTripAvailability.textContent = t.availabilityTitle;
+      els.nextTripAvailabilityCopy.textContent = t.availabilityCopy;
+
+      els.seatPricingList.innerHTML = Object.entries(CONFIG.pricing.seatZones).map(([zone, data]) => `
+        <li><span>${zone} • ${data.label}</span><span>${currency(data.price)}/seat</span></li>
+      `).join('');
+
+      els.cargoPricingList.innerHTML = Object.entries(CONFIG.pricing.cargoBase).map(([key, value]) => {
+        const labelMap = { small: 'Small package', medium: 'Medium package', large: 'Large package', xlarge: 'X-Large package' };
+        return `<li><span>${labelMap[key]}</span><span>${currency(value)} base</span></li>`;
+      }).join('');
+
+      els.zoneList.innerHTML = Object.entries(CONFIG.pricing.seatZones).map(([zone, data]) => `
+        <li>
+          <span><strong>${zone}</strong><br /><span class="muted">${data.cities.join(', ')}</span></span>
+          <span>${Number(CONFIG.pricing.zoneMultipliers[zone] || 1).toFixed(1)}x cargo mult.</span>
+        </li>
+      `).join('');
+
+      els.scheduleGrid.innerHTML = CONFIG.tripSchedule.map((trip) => `
+        <article class="schedule-card">
+          <span class="badge">${escapeHtml(trip.dateLabel)}</span>
+          <div class="route">${escapeHtml(trip.route)}</div>
+          <p class="muted">${escapeHtml(trip.notes)}</p>
+          <div class="schedule-stats">
+            <div class="schedule-stat"><strong>${escapeHtml(String(trip.seatsRemaining))}</strong><span class="muted">Seats left</span></div>
+            <div class="schedule-stat"><strong>${escapeHtml(trip.cargoStatus)}</strong><span class="muted">Cargo status</span></div>
+          </div>
+          <div class="helper" style="margin-top: 14px;"><strong>${escapeHtml(trip.cutoff)}</strong></div>
+        </article>
+      `).join('');
+
+      els.footerPhone.textContent = CONFIG.business.phoneDisplay || 'Replace in config';
+      els.footerWhatsapp.textContent = CONFIG.business.whatsappNumber ? '+' + CONFIG.business.whatsappNumber : 'Replace in config';
+      els.footerTelegram.textContent = CONFIG.business.telegramUsername ? '@' + CONFIG.business.telegramUsername : 'Replace in config';
+      els.footerInstagram.textContent = CONFIG.business.instagramUrl || 'Replace in config';
+    }
+
+    function renderCountdown() {
+      const end = new Date(CONFIG.nextTrip.date).getTime();
+      const now = Date.now();
+      const diff = end - now;
+
+      if (Number.isNaN(end)) {
+        els.countdown.innerHTML = '<div class="count-box"><strong>--</strong><span>update date</span></div>';
+        return;
+      }
+
+      if (diff <= 0) {
+        els.countdown.innerHTML = '<div class="count-box"><strong>Live</strong><span>Update next trip</span></div>';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const values = [
+        { label: 'Days', value: days },
+        { label: 'Hours', value: hours },
+        { label: 'Mins', value: mins },
+      ];
+      els.countdown.innerHTML = values.map((item) => `
+        <div class="count-box">
+          <strong>${String(item.value).padStart(2, '0')}</strong>
+          <span>${item.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderStateOptions() {
+      const states = CONFIG.cityData.enabledStates;
+      els.pickupState.innerHTML = states.map((stateName) => `<option value="${stateName}">${stateName}</option>`).join('');
+      els.destinationState.innerHTML = states.map((stateName) => `<option value="${stateName}">${stateName}</option>`).join('');
+      els.pickupState.value = 'South Carolina';
+      els.destinationState.value = 'Florida';
+      updateCitySelect('pickup');
+      updateCitySelect('destination');
+    }
+
+    function updateCitySelect(type) {
+      const stateSelect = type === 'pickup' ? els.pickupState : els.destinationState;
+      const citySelect = type === 'pickup' ? els.pickupCity : els.destinationCity;
+      const stateName = stateSelect.value;
+      const cities = [...(state.citiesByState[stateName] || [])].sort((a, b) => a.localeCompare(b));
+      citySelect.innerHTML = cities.length
+        ? cities.map((city) => `<option value="${city}">${city}</option>`).join('')
+        : '<option value="">No city data loaded</option>';
+
+      if (type === 'pickup') {
+        const preferred = ['Summerville', 'North Charleston', 'Charleston', 'Moncks Corner'];
+        const match = preferred.find((city) => cities.includes(city));
+        if (match) citySelect.value = match;
+      }
+      if (type === 'destination') {
+        const preferred = ['Orlando', 'Jacksonville', 'Miami'];
+        const match = preferred.find((city) => cities.includes(city));
+        if (match) citySelect.value = match;
+      }
+      calculateQuote();
+    }
+
+    async function loadCities() {
+      renderStateOptions();
+      try {
+        const response = await fetch(CONFIG.cityData.sourceUrl, { cache: 'force-cache' });
+        if (!response.ok) throw new Error('Could not load city data');
+        const data = await response.json();
+        const mapped = {};
+        for (const stateName of CONFIG.cityData.enabledStates) {
+          const cities = Array.isArray(data[stateName]) ? data[stateName] : CONFIG.cityData.fallbackCities[stateName] || [];
+          mapped[stateName] = Array.from(new Set(cities)).sort((a, b) => a.localeCompare(b));
+        }
+        state.citiesByState = mapped;
+        renderStateOptions();
+        els.cityDataStatus.innerHTML = '<strong>City list loaded.</strong> Full state-level selectors are active for SC, FL, and NC.';
+      } catch (error) {
+        els.cityDataStatus.innerHTML = '<strong>Fallback city list active.</strong> The remote city dataset did not load, so the page is using built-in city options.';
+      }
+    }
+
+    function serviceType() {
+      return document.querySelector('input[name="serviceType"]:checked')?.value || 'seat';
+    }
+
+    function renderServicePanels() {
+      const type = serviceType();
+      els.seatPanel.classList.toggle('hidden', type === 'cargo');
+      els.cargoPanel.classList.toggle('hidden', type === 'seat');
+      calculateQuote();
+    }
+
+    function createPackage(defaults = {}) {
+      state.packages.push({
+        id: crypto.randomUUID(),
+        size: defaults.size || 'medium',
+        weight: defaults.weight ?? 0,
+      });
+      renderPackages();
+    }
+
+    function createSpecial(defaults = {}) {
+      state.specials.push({
+        id: crypto.randomUUID(),
+        type: defaults.type || 'barrel',
+        quantity: defaults.quantity ?? 1,
+        manualLabel: defaults.manualLabel || '',
+        manualPrice: defaults.manualPrice ?? 0,
+      });
+      renderSpecials();
+    }
+
+    function removePackage(id) {
+      state.packages = state.packages.filter((item) => item.id !== id);
+      renderPackages();
+    }
+
+    function removeSpecial(id) {
+      state.specials = state.specials.filter((item) => item.id !== id);
+      renderSpecials();
+    }
+
+    function renderPackages() {
+      if (!state.packages.length) {
+        els.packageList.innerHTML = '<div class="info-note">No packages added yet. Add one if this booking includes cargo.</div>';
+        calculateQuote();
+        return;
+      }
+
+      els.packageList.innerHTML = state.packages.map((pkg, index) => `
+        <div class="package-card">
+          <div class="package-head">
+            <div class="step-label"><span class="tag">${index + 1}</span>Package</div>
+            <button type="button" class="btn btn-ghost btn-sm" data-remove-package="${pkg.id}">Remove</button>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label>Size</label>
+              <select data-package-size="${pkg.id}">
+                <option value="small" ${pkg.size === 'small' ? 'selected' : ''}>Small</option>
+                <option value="medium" ${pkg.size === 'medium' ? 'selected' : ''}>Medium</option>
+                <option value="large" ${pkg.size === 'large' ? 'selected' : ''}>Large</option>
+                <option value="xlarge" ${pkg.size === 'xlarge' ? 'selected' : ''}>X-Large</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Estimated weight (lb)</label>
+              <input type="number" min="0" value="${pkg.weight}" data-package-weight="${pkg.id}" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      els.packageList.querySelectorAll('[data-remove-package]').forEach((btn) => {
+        btn.addEventListener('click', () => removePackage(btn.dataset.removePackage));
+      });
+      els.packageList.querySelectorAll('[data-package-size]').forEach((field) => {
+        field.addEventListener('change', () => {
+          const item = state.packages.find((p) => p.id === field.dataset.packageSize);
+          if (item) item.size = field.value;
+          calculateQuote();
+        });
+      });
+      els.packageList.querySelectorAll('[data-package-weight]').forEach((field) => {
+        field.addEventListener('input', () => {
+          const item = state.packages.find((p) => p.id === field.dataset.packageWeight);
+          if (item) item.weight = Number(field.value || 0);
+          calculateQuote();
+        });
+      });
+      calculateQuote();
+    }
+
+    function renderSpecials() {
+      if (!state.specials.length) {
+        els.specialList.innerHTML = '<div class="info-note">No special items added yet. Add barrels, TVs, mattresses, appliances, or furniture when needed.</div>';
+        calculateQuote();
+        return;
+      }
+
+      els.specialList.innerHTML = state.specials.map((item, index) => {
+        const options = Object.entries(CONFIG.pricing.specialItems).map(([key, config]) => `
+          <option value="${key}" ${item.type === key ? 'selected' : ''}>${config.label}</option>
+        `).join('');
+        return `
+          <div class="special-card">
+            <div class="special-head">
+              <div class="step-label"><span class="tag">${index + 1}</span>Special item</div>
+              <button type="button" class="btn btn-ghost btn-sm" data-remove-special="${item.id}">Remove</button>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label>Item type</label>
+                <select data-special-type="${item.id}">${options}</select>
+              </div>
+              <div class="field">
+                <label>Quantity</label>
+                <input type="number" min="1" value="${item.quantity}" data-special-quantity="${item.id}" />
+              </div>
+              <div class="field ${item.type === 'other' ? '' : 'hidden'}" data-special-manual-label-wrap="${item.id}">
+                <label>Manual description</label>
+                <input type="text" value="${escapeHtml(item.manualLabel)}" data-special-manual-label="${item.id}" placeholder="Describe the item" />
+              </div>
+              <div class="field ${item.type === 'other' ? '' : 'hidden'}" data-special-manual-price-wrap="${item.id}">
+                <label>Manual unit price</label>
+                <input type="number" min="0" value="${item.manualPrice}" data-special-manual-price="${item.id}" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      els.specialList.querySelectorAll('[data-remove-special]').forEach((btn) => {
+        btn.addEventListener('click', () => removeSpecial(btn.dataset.removeSpecial));
+      });
+      els.specialList.querySelectorAll('[data-special-type]').forEach((field) => {
+        field.addEventListener('change', () => {
+          const item = state.specials.find((s) => s.id === field.dataset.specialType);
+          if (item) item.type = field.value;
+          renderSpecials();
+        });
+      });
+      els.specialList.querySelectorAll('[data-special-quantity]').forEach((field) => {
+        field.addEventListener('input', () => {
+          const item = state.specials.find((s) => s.id === field.dataset.specialQuantity);
+          if (item) item.quantity = Math.max(1, Number(field.value || 1));
+          calculateQuote();
+        });
+      });
+      els.specialList.querySelectorAll('[data-special-manual-label]').forEach((field) => {
+        field.addEventListener('input', () => {
+          const item = state.specials.find((s) => s.id === field.dataset.specialManualLabel);
+          if (item) item.manualLabel = field.value;
+          calculateQuote();
+        });
+      });
+      els.specialList.querySelectorAll('[data-special-manual-price]').forEach((field) => {
+        field.addEventListener('input', () => {
+          const item = state.specials.find((s) => s.id === field.dataset.specialManualPrice);
+          if (item) item.manualPrice = Number(field.value || 0);
+          calculateQuote();
+        });
+      });
+      calculateQuote();
+    }
+
+    function getSelectedCities() {
       return {
-        zoneLabel: "Select a valid SC ↔ FL route",
-        seatSubtotal: 0,
-        cargoSubtotal: 0,
-        addOnSubtotal: 0,
-        surchargeSubtotal: 0,
-        total: 0,
+        pickupState: els.pickupState.value,
+        pickupCity: els.pickupCity.value,
+        destinationState: els.destinationState.value,
+        destinationCity: els.destinationCity.value,
       };
     }
 
-    let seatSubtotal = 0;
-    let cargoSubtotal = 0;
-    let overweightSubtotal = 0;
-    let addOnSubtotal = 0;
-
-    if (serviceType === "seat" || serviceType === "both") {
-      seatSubtotal = zone.seatPrice * Math.max(1, Number(seatCount || 1));
-    }
-
-    if (serviceType === "cargo" || serviceType === "both") {
-      packages.forEach((pkg) => {
-        const qty = Math.max(1, Number(pkg.quantity || 1));
-        const base = CONFIG.cargoBasePrices[pkg.size] || 0;
-        const included = CONFIG.includedWeights[pkg.size] || 0;
-        const weight = Math.max(0, Number(pkg.weight || 0));
-        const overweight = Math.max(0, weight - included) * CONFIG.overweightRatePerLb;
-        cargoSubtotal += base * zone.multiplier * qty;
-        overweightSubtotal += overweight * qty;
-      });
-
-      specialItems.forEach((item) => {
-        const selected = CONFIG.specialItems.find((x) => x.key === item.type);
-        const qty = Math.max(1, Number(item.quantity || 1));
-        const base = item.type === "other" ? Math.max(0, Number(item.manualBasePrice || 0)) : selected?.base || 0;
-        cargoSubtotal += base * zone.multiplier * qty;
-      });
-    }
-
-    const cargoBaseTotal = cargoSubtotal + overweightSubtotal;
-    const baseSubtotal = seatSubtotal + cargoBaseTotal;
-
-    if (addOns.addressPickup) addOnSubtotal += estimateAddressCharge(zoneKey);
-    if (addOns.addressDelivery) addOnSubtotal += estimateAddressCharge(zoneKey);
-    if (addOns.fragileHandling) addOnSubtotal += CONFIG.addOns.fragileHandling;
-    if (Number(addOns.extraStops || 0) > 0) addOnSubtotal += Number(addOns.extraStops) * CONFIG.addOns.extraStop;
-
-    let percentSurcharges = 0;
-    if (addOns.overnightPremium) percentSurcharges += baseSubtotal * CONFIG.addOns.overnightPremiumPercent;
-    if (addOns.weekendHoliday) percentSurcharges += baseSubtotal * CONFIG.addOns.weekendHolidayPercent;
-
-    const total = baseSubtotal + addOnSubtotal + percentSurcharges;
-
-    return {
-      zoneLabel: `${zone.label} — ${zone.subtitle}`,
-      seatSubtotal,
-      cargoSubtotal,
-      overweightSubtotal,
-      addOnSubtotal,
-      surchargeSubtotal: percentSurcharges,
-      total,
-    };
-  }, [serviceType, seatCount, packages, specialItems, addOns, zone, zoneKey]);
-
-  const summaryText = useMemo(() => {
-    const serviceLabel =
-      serviceType === "seat"
-        ? "Passenger Charter"
-        : serviceType === "cargo"
-          ? "Cargo Transport"
-          : "Passenger + Cargo";
-
-    const lines = [
-      `*${CONFIG.business.name} Booking Request*`,
-      `Trip: ${CONFIG.nextTrip.date} | ${pickupCity} → ${destinationCity}`,
-      `Service: ${serviceLabel}`,
-      `Zone: ${estimate.zoneLabel}`,
-    ];
-
-    if (serviceType === "seat" || serviceType === "both") {
-      lines.push(`Seats: ${seatCount}`);
-      lines.push(`Seat estimate: ${formatMoney(estimate.seatSubtotal)}`);
-    }
-
-    if (serviceType === "cargo" || serviceType === "both") {
-      if (packages.length) {
-        lines.push(
-          `Packages: ${packages
-            .map((pkg, index) => `${index + 1}) ${pkg.quantity} x ${pkg.size} @ ${pkg.weight} lb`)
-            .join(" | ")}`,
-        );
+    function getZoneForRoute(route) {
+      const city = route.destinationState === 'Florida' ? route.destinationCity : route.pickupState === 'Florida' ? route.pickupCity : '';
+      const normalized = slugify(city);
+      for (const [zoneName, data] of Object.entries(CONFIG.pricing.seatZones)) {
+        if (data.cities.some((zoneCity) => slugify(zoneCity) === normalized)) return zoneName;
       }
-      if (specialItems.length) {
-        lines.push(
-          `Special items: ${specialItems
-            .map((item) => {
-              const label =
-                item.type === "other"
-                  ? `${item.manualDescription || "Other"} (${formatMoney(item.manualBasePrice || 0)} base)`
-                  : CONFIG.specialItems.find((x) => x.key === item.type)?.label;
-              return `${item.quantity} x ${label}`;
-            })
-            .join(" | ")}`,
-        );
+      return null;
+    }
+
+    function isCoreInstantRoute(route) {
+      const states = [route.pickupState, route.destinationState];
+      const includesFlorida = states.includes('Florida');
+      const includesSouthCarolina = states.includes('South Carolina');
+      const includesNorthCarolina = states.includes('North Carolina');
+      const sameState = route.pickupState === route.destinationState;
+      if (includesNorthCarolina) return false;
+      if (sameState) return false;
+      if (!(includesFlorida && includesSouthCarolina)) return false;
+      return Boolean(getZoneForRoute(route));
+    }
+
+    function calculatePackageCost(pkg, zoneName) {
+      const base = CONFIG.pricing.cargoBase[pkg.size] || 0;
+      const multiplier = CONFIG.pricing.zoneMultipliers[zoneName] || 1;
+      const threshold = CONFIG.pricing.overweight[pkg.size]?.threshold || 0;
+      const surchargePerLb = CONFIG.pricing.overweight[pkg.size]?.surchargePerLb || 0;
+      const overweight = Math.max(0, Number(pkg.weight || 0) - threshold);
+      const overweightCharge = overweight * surchargePerLb;
+      const packageBase = base * multiplier;
+      return {
+        label: `${pkg.size.toUpperCase()} package (${pkg.weight || 0} lb)`,
+        base: packageBase,
+        overweightCharge,
+        total: packageBase + overweightCharge,
+      };
+    }
+
+    function calculateSpecialCost(item, zoneName) {
+      const config = CONFIG.pricing.specialItems[item.type];
+      const multiplier = CONFIG.pricing.zoneMultipliers[zoneName] || 1;
+      const label = item.type === 'other'
+        ? (item.manualLabel || 'Other special item')
+        : (config?.label || 'Special item');
+      const unit = item.type === 'other'
+        ? Number(item.manualPrice || 0)
+        : Number(config?.base || 0) * multiplier;
+      const quantity = Math.max(1, Number(item.quantity || 1));
+      return {
+        label: `${label} × ${quantity}`,
+        total: unit * quantity,
+      };
+    }
+
+    function calculateAddons(subtotal) {
+      const lines = [];
+      let total = 0;
+      if (els.addonOvernight.checked) {
+        const value = subtotal * CONFIG.pricing.addOns.overnightPremiumRate;
+        lines.push({ label: 'Overnight premium', total: value });
+        total += value;
       }
-      lines.push(`Cargo estimate: ${formatMoney(estimate.cargoSubtotal + estimate.overweightSubtotal)}`);
+      const pickup = Number(els.addonPickup.value || 0);
+      if (pickup > 0) {
+        lines.push({ label: 'Address pickup', total: pickup });
+        total += pickup;
+      }
+      const delivery = Number(els.addonDelivery.value || 0);
+      if (delivery > 0) {
+        lines.push({ label: 'Address delivery', total: delivery });
+        total += delivery;
+      }
+      const stops = Number(els.addonStops.value || 0);
+      if (stops > 0) {
+        const value = stops * CONFIG.pricing.addOns.extraStopFee;
+        lines.push({ label: `Extra stops × ${stops}`, total: value });
+        total += value;
+      }
+      if (els.addonFragile.checked) {
+        lines.push({ label: 'Fragile handling', total: CONFIG.pricing.addOns.fragileHandling });
+        total += CONFIG.pricing.addOns.fragileHandling;
+      }
+      if (els.addonWeekend.checked) {
+        const value = subtotal * CONFIG.pricing.addOns.weekendHolidayRate;
+        lines.push({ label: 'Weekend / holiday surcharge', total: value });
+        total += value;
+      }
+      return { lines, total };
     }
 
-    const selectedAddOns = [];
-    if (addOns.overnightPremium) selectedAddOns.push("Overnight premium");
-    if (addOns.addressPickup) selectedAddOns.push("Address pickup");
-    if (addOns.addressDelivery) selectedAddOns.push("Address delivery");
-    if (addOns.fragileHandling) selectedAddOns.push("Fragile handling");
-    if (Number(addOns.extraStops || 0) > 0) selectedAddOns.push(`${addOns.extraStops} extra stop(s)`);
-    if (addOns.weekendHoliday) selectedAddOns.push("Weekend / holiday surcharge");
+    function buildQuote() {
+      const route = getSelectedCities();
+      const type = serviceType();
+      const zoneName = getZoneForRoute(route);
+      const instant = isCoreInstantRoute(route);
+      const lines = [];
+      const summary = [];
+      const alerts = [];
+      let subtotal = 0;
 
-    if (selectedAddOns.length) lines.push(`Add-ons: ${selectedAddOns.join(", ")}`);
+      summary.push(`${stateKeyShort[route.pickupState] || route.pickupState} • ${route.pickupCity} → ${stateKeyShort[route.destinationState] || route.destinationState} • ${route.destinationCity}`);
+      if (zoneName) summary.push(`Detected zone: ${zoneName}`);
 
-    lines.push(`Estimated total: ${formatMoney(estimate.total)}`);
-    lines.push(`Customer: ${customer.fullName || "N/A"}`);
-    lines.push(`Phone / WhatsApp: ${customer.phone || "N/A"}`);
-    lines.push(`Pickup address: ${customer.pickupAddress || "N/A"}`);
-    if (customer.specialInstructions) lines.push(`Instructions: ${customer.specialInstructions}`);
-    lines.push(`Payment method: ${paymentMethod}`);
+      if ((type === 'seat' || type === 'both')) {
+        if (instant && zoneName) {
+          const seatQty = Math.max(1, Number(els.seatCount.value || 1));
+          const seatRate = CONFIG.pricing.seatZones[zoneName].price;
+          const seatTotal = seatQty * seatRate;
+          lines.push({ label: `Seats × ${seatQty}`, total: seatTotal });
+          subtotal += seatTotal;
+          summary.push(`Seats: ${seatQty} @ ${currency(seatRate)}`);
+        } else {
+          alerts.push('Seat pricing is outside the standard instant-quote lane. Manual review required.');
+          summary.push('Seat pricing: custom quote required');
+        }
+      }
 
-    return lines.join("\n");
-  }, [
-    serviceType,
-    pickupCity,
-    destinationCity,
-    estimate,
-    seatCount,
-    packages,
-    specialItems,
-    addOns,
-    customer,
-    paymentMethod,
-  ]);
+      if ((type === 'cargo' || type === 'both')) {
+        if (!state.packages.length && !state.specials.length) {
+          summary.push('Cargo: none added yet');
+        }
+        if (instant && zoneName) {
+          state.packages.forEach((pkg) => {
+            const cost = calculatePackageCost(pkg, zoneName);
+            lines.push({ label: cost.label, total: cost.total });
+            subtotal += cost.total;
+          });
+          state.specials.forEach((item) => {
+            const cost = calculateSpecialCost(item, zoneName);
+            lines.push({ label: cost.label, total: cost.total });
+            subtotal += cost.total;
+          });
+          if (state.packages.length) summary.push(`Packages: ${state.packages.length}`);
+          if (state.specials.length) summary.push(`Special items: ${state.specials.length}`);
+        } else if (state.packages.length || state.specials.length) {
+          alerts.push('Cargo pricing is outside the standard instant-quote lane. Manual review required.');
+          summary.push('Cargo pricing: custom quote required');
+        }
+      }
 
-  const whatsappLink = `https://wa.me/${CONFIG.business.whatsappNumber}?text=${encodeURIComponent(summaryText)}`;
-  const telegramLink = `https://t.me/${CONFIG.business.telegramUsername}?text=${encodeURIComponent(summaryText)}`;
+      let addons = { lines: [], total: 0 };
+      if (subtotal > 0) {
+        addons = calculateAddons(subtotal);
+        lines.push(...addons.lines);
+      }
 
-  const toggleLang = () => setLang((prev) => (prev === "en" ? "ht" : "en"));
+      const total = subtotal + addons.total;
 
-  const addPackage = () => setPackages((prev) => [...prev, DEFAULT_PACKAGE()]);
-  const removePackage = (index) => setPackages((prev) => prev.filter((_, i) => i !== index));
-  const updatePackage = (index, field, value) =>
-    setPackages((prev) => prev.map((pkg, i) => (i === index ? { ...pkg, [field]: value } : pkg)));
+      if (!instant) {
+        if (route.pickupState === 'North Carolina' || route.destinationState === 'North Carolina') {
+          alerts.push('North Carolina routes are enabled in the form but priced as custom routes for now.');
+        }
+        if (route.pickupState === route.destinationState) {
+          alerts.push('Same-state routes are set to custom review unless you add a dedicated pricing lane.');
+        }
+        if ((route.pickupState === 'Florida' || route.destinationState === 'Florida') && !zoneName) {
+          alerts.push('The selected Florida city is not in the current instant-pricing zone map.');
+        }
+      }
 
-  const addSpecialItem = () => setSpecialItems((prev) => [...prev, DEFAULT_SPECIAL_ITEM()]);
-  const removeSpecialItem = (index) => setSpecialItems((prev) => prev.filter((_, i) => i !== index));
-  const updateSpecialItem = (index, field, value) =>
-    setSpecialItems((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+      if (!summary.length) summary.push('No booking details yet');
 
-  const handleConfirm = () => {
-    setConfirmed(true);
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  };
-
-  const paymentInstruction = useMemo(() => {
-    if (paymentMethod === "zelle") return `Send payment to Zelle: ${CONFIG.payments.zelle}`;
-    if (paymentMethod === "cashapp") return `Send payment to Cash App: ${CONFIG.payments.cashApp}`;
-    if (paymentMethod === "venmo") return `Send payment to Venmo: ${CONFIG.payments.venmo}`;
-    if (paymentMethod === "stripe") {
-      return CONFIG.payments.stripePaymentLink
-        ? "Use the secure card payment button below to complete checkout."
-        : "Add your Stripe payment link in CONFIG.payments.stripePaymentLink to enable direct card payment.";
+      return { route, instant, zoneName, subtotal, total, lines, summary, alerts };
     }
-    return CONFIG.payments.cashTerms;
-  }, [paymentMethod]);
 
-  const serviceCards = [
-    {
-      key: "seat",
-      title: t.passenger,
-      description:
-        lang === "en"
-          ? "Premium shared or reserved-seat transport for passengers traveling between South Carolina and Florida."
-          : "Transpò premium ak chèz pataje oswa rezève pou pasaje kap vwayaje ant South Carolina ak Florida.",
-      price:
-        lang === "en"
-          ? "From $130 per seat"
-          : "Depi $130 pa chèz",
-    },
-    {
-      key: "cargo",
-      title: t.cargo,
-      description:
-        lang === "en"
-          ? "Overnight delivery for packages, barrels, suitcases, furniture, appliances, and more."
-          : "Livrezon lannwit pou pakè, barik, valiz, mèb, aparèy, ak plis ankò.",
-      price:
-        lang === "en"
-          ? "Packages from $35 base"
-          : "Pakè depi $35 baz",
-    },
-    {
-      key: "both",
-      title: t.both,
-      description:
-        lang === "en"
-          ? "Book seats and transport cargo in the same order."
-          : "Rezève chèz epi voye kago nan menm demann nan.",
-      price:
-        lang === "en"
-          ? "One booking, one summary"
-          : "Yon rezèvasyon, yon rezime",
-    },
-  ];
+    function buildQuoteText(quote) {
+      const method = state.paymentMethod ? `Payment method: ${state.paymentMethod}` : 'Payment method: pending';
+      const paymentStatusLabel = state.paymentStatus === 'sent' ? 'Payment status: marked sent' : state.paymentStatus === 'pickup' ? 'Payment status: pay on pickup requested' : 'Payment status: pending';
+      const customerDetails = [
+        `Name: ${els.customerName.value || 'Not provided'}`,
+        `Phone/WhatsApp: ${els.customerPhone.value || 'Not provided'}`,
+        `Pickup address: ${els.pickupAddress.value || 'Not provided'}`,
+        `Drop-off address: ${els.dropoffAddress.value || 'Not provided'}`,
+        `Trip date: ${els.seatTripDate.value || 'Not provided'}`,
+        `Luggage notes: ${els.seatLuggageNotes.value || 'Not provided'}`,
+        `Instructions: ${els.specialInstructions.value || 'None'}`,
+      ];
 
-  return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      <div className="fixed bottom-5 right-5 z-50">
-        <a
-          href={`https://wa.me/${CONFIG.business.whatsappNumber}`}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-2xl transition hover:scale-[1.02]"
-        >
-          WhatsApp Us
-        </a>
-      </div>
+      const breakdown = quote.lines.length
+        ? quote.lines.map((line) => `- ${line.label}: ${currency(line.total)}`).join('\n')
+        : '- Custom quote required';
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <img src={LOGO_SRC} alt={`${CONFIG.business.name} logo`} className="h-12 w-auto rounded-xl bg-white/95 p-1 shadow-lg sm:h-14" />
+      const lines = [
+        `${CONFIG.business.name} booking request`,
+        '',
+        `Service: ${serviceType()}`,
+        ...quote.summary,
+        '',
+        'Breakdown:',
+        breakdown,
+        '',
+        quote.instant ? `Estimated total: ${currency(quote.total)}` : 'Estimated total: Custom quote required',
+        method,
+        paymentStatusLabel,
+        '',
+        ...customerDetails,
+      ];
+      return lines.join('\n');
+    }
+
+    function updateMessagingLinks(quote) {
+      const text = buildQuoteText(quote);
+      const encoded = encodeURIComponent(text);
+      const whatsappHref = CONFIG.business.whatsappNumber
+        ? `https://wa.me/${CONFIG.business.whatsappNumber}?text=${encoded}`
+        : `https://api.whatsapp.com/send?text=${encoded}`;
+      els.whatsAppLink.href = whatsappHref;
+      els.telegramLink.href = `https://t.me/share/url?url=&text=${encoded}`;
+      els.floatingWhatsApp.onclick = () => window.open(whatsappHref, '_blank', 'noopener');
+      els.floatingWhatsApp.title = CONFIG.business.whatsappNumber ? 'Message us on WhatsApp' : 'Share this quote on WhatsApp';
+      return text;
+    }
+
+    function renderQuote(quote) {
+      els.quoteTotal.textContent = quote.instant ? currency(quote.total) : 'Custom';
+      els.estimateType.textContent = quote.instant ? 'Instant estimate' : 'Custom quote required';
+      els.estimateType.classList.toggle('custom', !quote.instant);
+
+      els.quoteSummaryList.innerHTML = quote.summary.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+      els.quoteBreakdownList.innerHTML = quote.lines.length
+        ? quote.lines.map((item) => `<li><span>${escapeHtml(item.label)}</span><span>${currency(item.total)}</span></li>`).join('')
+        : '<li><span>Manual review</span><span>Required</span></li>';
+
+      if (quote.alerts.length) {
+        els.quoteAlert.style.display = 'block';
+        els.quoteAlert.innerHTML = quote.alerts.map((line) => `<div>${escapeHtml(line)}</div>`).join('');
+      } else {
+        els.quoteAlert.style.display = 'none';
+        els.quoteAlert.innerHTML = '';
+      }
+      updateMessagingLinks(quote);
+    }
+
+    function calculateQuote() {
+      const quote = buildQuote();
+      renderQuote(quote);
+      return quote;
+    }
+
+    function renderPayments() {
+      const options = [
+        {
+          key: 'zelle',
+          label: 'Zelle',
+          title: 'Zelle transfer',
+          meta: CONFIG.payments.zelle,
+          note: 'Use your bank app and include customer name or route in the memo.'
+        },
+        {
+          key: 'cashapp',
+          label: 'Cash App',
+          title: 'Cash App transfer',
+          meta: CONFIG.payments.cashapp,
+          note: 'Keep the handle updated in config so customers can pay without messaging first.'
+        },
+        {
+          key: 'venmo',
+          label: 'Venmo',
+          title: 'Venmo payment',
+          meta: CONFIG.payments.venmo,
+          note: 'Useful when riders already have Venmo and want a fast payment path.'
+        },
+        {
+          key: 'stripe',
+          label: 'Card / Stripe',
+          title: 'Secure card payment',
+          meta: CONFIG.payments.stripePaymentLink ? 'Hosted Stripe Payment Link is active.' : 'Add your Stripe Payment Link in config to enable direct card checkout.',
+          note: CONFIG.payments.stripePaymentLink ? 'Click the button below to open hosted checkout.' : 'Static sites cannot create a live Stripe checkout session without backend setup. Hosted Payment Links are the clean fix.'
+        },
+        {
+          key: 'pickup',
+          label: 'Pay on Pickup',
+          title: 'Pay on pickup',
+          meta: CONFIG.payments.payOnPickupTerms,
+          note: 'Use this only when you are comfortable holding the space.'
+        }
+      ];
+
+      els.paymentOptionGrid.innerHTML = options.map((item, index) => `
+        <label class="payment-option ${index === 0 ? 'active' : ''}" data-payment-card="${item.key}">
+          <div class="payment-radio">
+            <input type="radio" name="paymentMethod" value="${item.key}" ${index === 0 ? 'checked' : ''} />
             <div>
-              <div className="text-sm font-semibold uppercase tracking-[0.25em] text-amber-300">Palmetto Prestige</div>
-              <div className="text-xs text-slate-300">{t.brandSub}</div>
+              <strong>${item.label}</strong>
+              <div class="muted">${item.title}</div>
             </div>
           </div>
-          <button
-            onClick={toggleLang}
-            className="rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-amber-300 hover:text-amber-300"
-          >
-            {t.bilingual}
-          </button>
-        </div>
-      </header>
-
-      <main>
-        <section className="relative overflow-hidden border-b border-white/10 bg-[radial-gradient(circle_at_top,_rgba(251,191,36,0.16),_transparent_28%),linear-gradient(180deg,_#0f172a_0%,_#020617_100%)]">
-          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:py-16 lg:py-20">
-            <div className="space-y-6">
-              <div className="flex items-center gap-3">
-                <img src={LOGO_SRC} alt={`${CONFIG.business.name} mark`} className="h-16 w-auto rounded-2xl bg-white/95 p-2 shadow-xl sm:h-20" />
-                <div className="inline-flex rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-amber-200">
-                {t.tripBanner}
-                </div>
-              </div>
-              <div className="space-y-3">
-                <h1 className="max-w-xl text-4xl font-bold tracking-tight text-white sm:text-5xl">
-                  Overnight travel and delivery without the usual confusion.
-                </h1>
-                <p className="max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
-                  {CONFIG.nextTrip.date} • {CONFIG.nextTrip.routeLabel}
-                  <br />
-                  {CONFIG.nextTrip.originHub}
-                  <br />
-                  {CONFIG.nextTrip.destinationHub}
-                </p>
-                <p className="max-w-xl text-sm leading-6 text-slate-400">{t.overnight} {CONFIG.nextTrip.featuredNote}</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-                <a
-                  href="#booking"
-                  className="rounded-2xl bg-amber-300 px-5 py-4 text-center text-sm font-semibold text-slate-950 transition hover:translate-y-[-1px]"
-                >
-                  {t.bookSeat}
-                </a>
-                <a
-                  href="#booking"
-                  className="rounded-2xl border border-white/15 px-5 py-4 text-center text-sm font-semibold text-white transition hover:border-white/30"
-                >
-                  {t.shipCargo}
-                </a>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                <Metric label="Seats left" value={`${CONFIG.nextTrip.seatsRemaining}`} />
-                <Metric label="Cargo" value={CONFIG.nextTrip.cargoStatus} />
-                <Metric label="Pickup" value={CONFIG.nextTrip.departureWindow} />
-                <Metric label="Delivery" value={CONFIG.nextTrip.deliveryWindow} />
-              </div>
-            </div>
-
-            <div className="rounded-[28px] border border-white/10 bg-white/5 p-5 shadow-2xl shadow-black/30 backdrop-blur sm:p-6">
-              <div className="mb-4 flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-300">Transparent pricing</p>
-                  <h2 className="mt-2 text-2xl font-semibold text-white">Know your price before you message us.</h2>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <h3 className="font-semibold">Passenger zones</h3>
-                    <span className="text-xs text-slate-400">Per seat</span>
-                  </div>
-                  <div className="space-y-3 text-sm text-slate-300">
-                    {Object.values(CONFIG.zones).map((item) => (
-                      <div key={item.label} className="flex items-start justify-between gap-3 rounded-xl bg-white/5 p-3">
-                        <div>
-                          <div className="font-medium text-white">{item.label}</div>
-                          <div>{item.subtitle}</div>
-                        </div>
-                        <div className="font-semibold text-amber-300">{formatMoney(item.seatPrice)}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <h3 className="font-semibold">Cargo base rates</h3>
-                    <span className="text-xs text-slate-400">Before zone multiplier</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 text-sm text-slate-300">
-                    <PricePill label="Small" value={formatMoney(CONFIG.cargoBasePrices.small)} />
-                    <PricePill label="Medium" value={formatMoney(CONFIG.cargoBasePrices.medium)} />
-                    <PricePill label="Large" value={formatMoney(CONFIG.cargoBasePrices.large)} />
-                    <PricePill label="X-Large" value={formatMoney(CONFIG.cargoBasePrices.xlarge)} />
-                  </div>
-                  <p className="mt-3 text-xs leading-6 text-slate-400">
-                    Zone multipliers: Zone 1 = 1.0x, Zone 2 = 1.3x, Zone 3 = 1.6x. Overweight surcharge applies above included weight: Small 15 lb, Medium 35 lb, Large 60 lb, X-Large 100 lb at {formatMoney(CONFIG.overweightRatePerLb)} per excess pound.
-                  </p>
-                </div>
-              </div>
-            </div>
+          <div class="payment-meta">
+            <div class="payment-handle">${escapeHtml(item.meta)}</div>
+            <p class="helper">${escapeHtml(item.note)}</p>
+            ${item.key === 'stripe' && CONFIG.payments.stripePaymentLink ? `<a class="btn btn-primary btn-sm" style="margin-top:10px;" href="${escapeHtml(CONFIG.payments.stripePaymentLink)}" target="_blank" rel="noopener">Open Stripe Checkout</a>` : ''}
           </div>
-        </section>
+        </label>
+      `).join('');
 
-        <section className="border-b border-white/10 bg-slate-950 py-12 sm:py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="mb-8 max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-300">{t.chooseService}</p>
-              <h2 className="mt-3 text-3xl font-semibold text-white">Built for people, packages, and urgent overnight movement.</h2>
-            </div>
+      document.querySelectorAll('input[name="paymentMethod"]').forEach((input) => {
+        input.addEventListener('change', () => {
+          state.paymentMethod = input.value;
+          document.querySelectorAll('[data-payment-card]').forEach((card) => {
+            card.classList.toggle('active', card.dataset.paymentCard === input.value);
+          });
+          updateMessagingLinks(buildQuote());
+        });
+      });
+    }
 
-            <div className="grid gap-4 md:grid-cols-3">
-              {serviceCards.map((card) => (
-                <button
-                  key={card.key}
-                  onClick={() => setServiceType(card.key)}
-                  className={cls(
-                    "rounded-[24px] border p-5 text-left transition",
-                    serviceType === card.key
-                      ? "border-amber-300 bg-amber-300/10 shadow-lg shadow-amber-300/5"
-                      : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/[0.07]",
-                  )}
-                >
-                  <div className="mb-3 inline-flex rounded-full bg-slate-900/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
-                    {card.title}
-                  </div>
-                  <h3 className="text-xl font-semibold text-white">{card.price}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-300">{card.description}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
+    function validateRequiredFields() {
+      const missing = [];
+      if (!els.customerName.value.trim()) missing.push('Full name');
+      if (!els.customerPhone.value.trim()) missing.push('Phone / WhatsApp number');
+      if (!els.pickupAddress.value.trim()) missing.push('Pickup address');
+      if (!els.dropoffAddress.value.trim()) missing.push('Drop-off address');
+      return missing;
+    }
 
-        <section id="booking" className="bg-slate-900 py-12 sm:py-16">
-          <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="rounded-[28px] border border-white/10 bg-slate-950 p-5 sm:p-6">
-              <div className="mb-6">
-                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-300">{t.calculator}</p>
-                <h2 className="mt-2 text-3xl font-semibold">Build your booking in a few taps.</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  Prices update instantly on your phone. Finish the form, review the estimate, then send the booking summary through WhatsApp or Telegram.
-                </p>
-              </div>
+    function initActions() {
+      document.querySelectorAll('input[name="serviceType"]').forEach((input) => {
+        input.addEventListener('change', renderServicePanels);
+      });
 
-              <div className="grid gap-6">
-                <SectionCard title="Route & trip details">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Pickup city">
-                      <select value={pickupCity} onChange={(e) => setPickupCity(e.target.value)} className={inputClass}>
-                        {[...CONFIG.cities.sc, ...CONFIG.cities.fl].map((city) => (
-                          <option key={city} value={city}>
-                            {city}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field label="Destination city">
-                      <select value={destinationCity} onChange={(e) => setDestinationCity(e.target.value)} className={inputClass}>
-                        {[...CONFIG.cities.sc, ...CONFIG.cities.fl].map((city) => (
-                          <option key={city} value={city}>
-                            {city}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field label="Travel / pickup date">
-                      <input type="date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)} className={inputClass} />
-                    </Field>
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                      <p className="text-xs uppercase tracking-[0.18em] text-slate-400">Detected zone</p>
-                      <p className="mt-2 text-lg font-semibold text-white">{estimate.zoneLabel}</p>
-                    </div>
-                  </div>
-                </SectionCard>
+      els.pickupState.addEventListener('change', () => updateCitySelect('pickup'));
+      els.destinationState.addEventListener('change', () => updateCitySelect('destination'));
+      els.pickupCity.addEventListener('change', calculateQuote);
+      els.destinationCity.addEventListener('change', calculateQuote);
 
-                {(serviceType === "seat" || serviceType === "both") && (
-                  <SectionCard title="Passenger charter">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <Field label="Number of seats">
-                        <input
-                          type="number"
-                          min="1"
-                          max="8"
-                          value={seatCount}
-                          onChange={(e) => setSeatCount(Number(e.target.value || 1))}
-                          className={inputClass}
-                        />
-                      </Field>
-                      <InfoBox>
-                        Current zone seat price: <strong className="text-white">{formatMoney(zone?.seatPrice || 0)}</strong>
-                      </InfoBox>
-                    </div>
-                  </SectionCard>
-                )}
+      [
+        els.seatCount, els.seatTripDate, els.seatLuggageNotes,
+        els.addonOvernight, els.addonPickup, els.addonDelivery, els.addonStops, els.addonFragile, els.addonWeekend,
+        els.customerName, els.customerPhone, els.pickupAddress, els.dropoffAddress, els.specialInstructions
+      ].forEach((field) => {
+        field.addEventListener('input', calculateQuote);
+        field.addEventListener('change', calculateQuote);
+      });
 
-                {(serviceType === "cargo" || serviceType === "both") && (
-                  <SectionCard title="Cargo & package transport">
-                    <div className="space-y-4">
-                      {packages.map((pkg, index) => (
-                        <div key={index} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                          <div className="mb-3 flex items-center justify-between gap-3">
-                            <h4 className="font-semibold text-white">Package #{index + 1}</h4>
-                            {packages.length > 1 && (
-                              <button onClick={() => removePackage(index)} className={ghostButtonClass}>
-                                Remove
-                              </button>
-                            )}
-                          </div>
-                          <div className="grid gap-4 sm:grid-cols-3">
-                            <Field label="Size">
-                              <select value={pkg.size} onChange={(e) => updatePackage(index, "size", e.target.value)} className={inputClass}>
-                                <option value="small">Small</option>
-                                <option value="medium">Medium</option>
-                                <option value="large">Large</option>
-                                <option value="xlarge">X-Large</option>
-                              </select>
-                            </Field>
-                            <Field label="Estimated weight (lb)">
-                              <input
-                                type="number"
-                                min="0"
-                                value={pkg.weight}
-                                onChange={(e) => updatePackage(index, "weight", Number(e.target.value || 0))}
-                                className={inputClass}
-                              />
-                            </Field>
-                            <Field label="Quantity">
-                              <input
-                                type="number"
-                                min="1"
-                                value={pkg.quantity}
-                                onChange={(e) => updatePackage(index, "quantity", Number(e.target.value || 1))}
-                                className={inputClass}
-                              />
-                            </Field>
-                          </div>
-                        </div>
-                      ))}
+      els.addPackageBtn.addEventListener('click', () => createPackage());
+      els.addSpecialBtn.addEventListener('click', () => createSpecial());
 
-                      <button onClick={addPackage} className={secondaryButtonClass}>
-                        + Add another package
-                      </button>
+      els.confirmBookingBtn.addEventListener('click', () => {
+        const missing = validateRequiredFields();
+        const quote = calculateQuote();
+        if (missing.length) {
+          alert(`Missing required fields:\n- ${missing.join('\n- ')}`);
+          return;
+        }
+        updateMessagingLinks(quote);
+        document.getElementById('payment').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
 
-                      <div className="space-y-4 pt-2">
-                        <div className="flex items-center justify-between gap-3">
-                          <h4 className="font-semibold text-white">Special items</h4>
-                          <button onClick={addSpecialItem} className={secondaryButtonClass}>
-                            + Add special item
-                          </button>
-                        </div>
+      els.copyQuoteBtn.addEventListener('click', async () => {
+        const text = updateMessagingLinks(buildQuote());
+        try {
+          await navigator.clipboard.writeText(text);
+          els.copyQuoteBtn.textContent = 'Quote Copied';
+          setTimeout(() => { els.copyQuoteBtn.textContent = 'Copy Quote Summary'; }, 1800);
+        } catch {
+          alert('Copy failed on this browser. Use the WhatsApp or Telegram buttons instead.');
+        }
+      });
 
-                        {specialItems.length === 0 && (
-                          <p className="text-sm text-slate-400">
-                            Add TVs, mattresses, appliances, furniture, barrels, suitcases, bicycles, tires, or custom items here.
-                          </p>
-                        )}
+      els.paymentSentBtn.addEventListener('click', () => {
+        state.paymentStatus = 'sent';
+        els.paymentSentNote.style.display = 'block';
+        updateMessagingLinks(buildQuote());
+      });
 
-                        {specialItems.map((item, index) => (
-                          <div key={index} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                            <div className="mb-3 flex items-center justify-between gap-3">
-                              <h4 className="font-semibold text-white">Special item #{index + 1}</h4>
-                              <button onClick={() => removeSpecialItem(index)} className={ghostButtonClass}>
-                                Remove
-                              </button>
-                            </div>
-                            <div className="grid gap-4 sm:grid-cols-3">
-                              <Field label="Item type">
-                                <select value={item.type} onChange={(e) => updateSpecialItem(index, "type", e.target.value)} className={inputClass}>
-                                  {CONFIG.specialItems.map((special) => (
-                                    <option key={special.key} value={special.key}>
-                                      {special.label}
-                                    </option>
-                                  ))}
-                                </select>
-                              </Field>
-                              <Field label="Quantity">
-                                <input
-                                  type="number"
-                                  min="1"
-                                  value={item.quantity}
-                                  onChange={(e) => updateSpecialItem(index, "quantity", Number(e.target.value || 1))}
-                                  className={inputClass}
-                                />
-                              </Field>
-                              <InfoBox>
-                                Base price: <strong className="text-white">{formatMoney(CONFIG.specialItems.find((x) => x.key === item.type)?.base || item.manualBasePrice || 0)}</strong>
-                              </InfoBox>
-                            </div>
-                            {item.type === "other" && (
-                              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                                <Field label="Description">
-                                  <input
-                                    type="text"
-                                    value={item.manualDescription}
-                                    onChange={(e) => updateSpecialItem(index, "manualDescription", e.target.value)}
-                                    className={inputClass}
-                                    placeholder="Describe the item"
-                                  />
-                                </Field>
-                                <Field label="Manual base price">
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    value={item.manualBasePrice}
-                                    onChange={(e) => updateSpecialItem(index, "manualBasePrice", Number(e.target.value || 0))}
-                                    className={inputClass}
-                            
+      els.payOnPickupBtn.addEventListener('click', () => {
+        state.paymentStatus = 'pickup';
+        state.paymentMethod = 'pickup';
+        const pickupRadio = document.querySelector('input[name="paymentMethod"][value="pickup"]');
+        if (pickupRadio) {
+          pickupRadio.checked = true;
+          pickupRadio.dispatchEvent(new Event('change'));
+        }
+        els.paymentSentNote.style.display = 'block';
+        els.paymentSentNote.textContent = 'Pay on pickup selected. Make sure your team actually wants to allow this before holding the space.';
+        updateMessagingLinks(buildQuote());
+      });
+    }
+
+    function init() {
+      renderTopContent();
+      renderCountdown();
+      setInterval(renderCountdown, 60000);
+      renderPayments();
+      createPackage({ size: 'medium', weight: 20 });
+      loadCities();
+      renderServicePanels();
+      initActions();
+      calculateQuote();
+    }
+
+    init();
+  </script>
+</body>
+</html>
